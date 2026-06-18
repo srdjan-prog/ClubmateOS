@@ -1,0 +1,217 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-nav-section: var(--nav-section);
+  --color-nav-icon: var(--nav-icon);
+  --color-nav-chevron: var(--nav-chevron);
+  --color-neon-green: var(--neon-green);
+  --color-neon-yellow: var(--neon-yellow);
+  --color-neon-coral: var(--neon-coral);
+  --color-neon-blue: var(--neon-blue);
+  --shadow-card: 0 1px 2px 0 oklch(0 0 0 / 0.4), 0 1px 3px 0 oklch(0 0 0 / 0.3);
+  --shadow-elevated: 0 8px 32px -8px oklch(0 0 0 / 0.5), 0 4px 12px -4px oklch(0 0 0 / 0.4);
+  --shadow-glow: 0 0 24px -4px var(--neon-yellow);
+}
+
+/* FC Bayern OS — Midnight Pitch theme */
+:root {
+  --radius: 0.75rem;
+
+  /* Surfaces — deep midnight navy */
+  --background: oklch(0.16 0.04 255);
+  --surface: oklch(0.20 0.045 258);
+  --surface-muted: oklch(0.23 0.04 258);
+  --card: oklch(0.21 0.045 258);
+  --card-foreground: oklch(0.97 0.01 250);
+  --popover: oklch(0.22 0.045 258);
+  --popover-foreground: oklch(0.97 0.01 250);
+
+  /* Text */
+  --foreground: oklch(0.97 0.012 250);
+  --muted: oklch(0.26 0.04 258);
+  --muted-foreground: oklch(0.72 0.04 240);
+
+  /* Accent — warm gold */
+  --primary: oklch(0.86 0.16 92);              /* #FFE066 */
+  --primary-foreground: oklch(0.18 0.04 258);
+  --secondary: oklch(0.28 0.05 258);
+  --secondary-foreground: oklch(0.95 0.015 250);
+  --accent: oklch(0.30 0.06 258);
+  --accent-foreground: oklch(0.96 0.015 250);
+
+  /* Status — neon palette from mockup */
+  --neon-green: oklch(0.85 0.20 165);          /* #00FF9D */
+  --neon-yellow: oklch(0.86 0.16 92);          /* #FFE066 */
+  --neon-coral: oklch(0.72 0.19 18);           /* #FF6B7A */
+  --neon-blue: oklch(0.72 0.10 235);           /* #8FA8C9 */
+
+  --success: var(--neon-green);
+  --success-foreground: oklch(0.18 0.04 258);
+  --warning: var(--neon-yellow);
+  --warning-foreground: oklch(0.20 0.04 258);
+  --info: var(--neon-blue);
+  --info-foreground: oklch(0.18 0.04 258);
+  --destructive: var(--neon-coral);
+  --destructive-foreground: oklch(0.18 0.04 258);
+
+  --nav-section: oklch(0.78 0.16 355);
+  --nav-icon: oklch(0.72 0.20 190);
+  --nav-chevron: oklch(0.72 0.20 190);
+
+  --border: oklch(0.30 0.04 258);
+  --input: oklch(0.28 0.04 258);
+  --ring: oklch(0.86 0.16 92);
+
+  /* Sidebar — darker than main */
+  --sidebar: oklch(0.13 0.04 258);
+  --sidebar-foreground: oklch(0.82 0.03 240);
+  --sidebar-accent: oklch(0.22 0.05 258);
+  --sidebar-accent-foreground: oklch(0.95 0.02 250);
+  --sidebar-border: oklch(0.24 0.04 258);
+}
+
+/* Light theme — Stadium daylight */
+.light {
+  --background: oklch(0.985 0.005 250);
+  --surface: oklch(1 0 0);
+  --surface-muted: oklch(0.965 0.008 250);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.18 0.03 258);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.18 0.03 258);
+
+  --foreground: oklch(0.20 0.03 258);
+  --muted: oklch(0.94 0.01 250);
+  --muted-foreground: oklch(0.48 0.02 250);
+
+  --primary: oklch(0.55 0.18 260);            /* deep blue accent */
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.94 0.012 250);
+  --secondary-foreground: oklch(0.22 0.03 258);
+  --accent: oklch(0.93 0.02 250);
+  --accent-foreground: oklch(0.22 0.03 258);
+
+  --neon-green: oklch(0.62 0.16 160);
+  --neon-yellow: oklch(0.78 0.16 85);
+  --neon-coral: oklch(0.62 0.20 22);
+  --neon-blue: oklch(0.55 0.15 250);
+
+  --success: var(--neon-green);
+  --success-foreground: oklch(0.99 0 0);
+  --warning: var(--neon-yellow);
+  --warning-foreground: oklch(0.18 0.04 258);
+  --info: var(--neon-blue);
+  --info-foreground: oklch(0.99 0 0);
+  --destructive: var(--neon-coral);
+  --destructive-foreground: oklch(0.99 0 0);
+
+  --border: oklch(0.89 0.012 250);
+  --input: oklch(0.92 0.012 250);
+  --ring: oklch(0.55 0.18 260);
+
+  --sidebar: oklch(0.98 0.005 250);
+  --sidebar-foreground: oklch(0.30 0.02 250);
+  --sidebar-accent: oklch(0.94 0.012 250);
+  --sidebar-accent-foreground: oklch(0.22 0.03 258);
+  --sidebar-border: oklch(0.90 0.012 250);
+}
+
+@layer base {
+  * { border-color: var(--color-border); }
+  html, body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+  body {
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+    /* Subtle starfield over deep navy (dark mode) */
+    background-image:
+      radial-gradient(ellipse 80% 60% at 50% 0%, oklch(0.28 0.08 250 / 0.55), transparent 60%),
+      radial-gradient(circle at 12% 18%, oklch(1 0 0 / 0.7) 0.6px, transparent 1.2px),
+      radial-gradient(circle at 78% 32%, oklch(1 0 0 / 0.55) 0.5px, transparent 1px),
+      radial-gradient(circle at 35% 72%, oklch(1 0 0 / 0.5) 0.5px, transparent 1px),
+      radial-gradient(circle at 88% 86%, oklch(1 0 0 / 0.5) 0.6px, transparent 1.2px),
+      radial-gradient(circle at 22% 55%, oklch(1 0 0 / 0.4) 0.4px, transparent 1px);
+    background-size: 100% 100%, 220px 220px, 320px 320px, 280px 280px, 360px 360px, 200px 200px;
+    background-attachment: fixed;
+  }
+  .light body {
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% 0%, oklch(0.92 0.04 250 / 0.5), transparent 60%),
+      linear-gradient(180deg, oklch(0.985 0.005 250), oklch(0.96 0.01 250));
+    background-size: 100% 100%, 100% 100%;
+    background-attachment: fixed;
+  }
+}
+
+@utility kpi-card {
+  position: relative;
+  border-radius: var(--radius);
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
+  backdrop-filter: blur(6px);
+  padding: 1.25rem;
+  overflow: hidden;
+}
+@utility kpi-card-accent {
+  position: relative;
+  border-radius: var(--radius);
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
+  padding: 1.25rem;
+  overflow: hidden;
+}
+@utility text-glow-gold {
+  color: var(--neon-yellow);
+  text-shadow: 0 0 12px oklch(0.86 0.16 92 / 0.55), 0 0 28px oklch(0.86 0.16 92 / 0.25);
+}
+@utility text-glow-green {
+  color: var(--neon-green);
+  text-shadow: 0 0 12px oklch(0.85 0.20 165 / 0.45);
+}
+@utility text-glow-coral {
+  color: var(--neon-coral);
+  text-shadow: 0 0 12px oklch(0.72 0.19 18 / 0.45);
+}
