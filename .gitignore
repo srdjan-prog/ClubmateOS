@@ -1,0 +1,10 @@
+node_modules/
+dist/
+build/
+.next/
+out/
+.attachments/
+*.log
+.opencode-config-hash
+.opencode-session-id
+opencode.json
