@@ -15,6 +15,7 @@ import { toast } from "@/components/shared/Dialog";
 import { useStore } from "@/lib/store";
 import { useAuth } from "@/lib/auth-context";
 import { useTheme } from "@/lib/theme-context";
+import { BriefingStatusPill } from "@/components/layout/BriefingStatusPill";
 
 type NavItem = { to: string; label: string; icon: React.ComponentType<{ className?: string }> };
 type NavGroup = { section: string; icon: React.ComponentType<{ className?: string }>; items: NavItem[] };
@@ -28,6 +29,7 @@ const navSections: NavGroup[] = [
   ]},
   { section: "Cockpit", icon: BarChart3, items: [
     { to: "/cockpit", label: "Cockpit Overview", icon: LayoutDashboard },
+    { to: "/briefing-triggers", label: "Briefing-Trigger (Ampel-Regeln)", icon: Bell },
     { to: "/cockpit/financial-health", label: "Finanzielle Gesundheit", icon: Wallet },
     { to: "/cockpit/transfer-efficiency", label: "Transfer-Effizienz", icon: ArrowLeftRight },
     { to: "/cockpit/sporting-performance", label: "Sportliche Performance", icon: Trophy },
@@ -225,6 +227,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             className="w-full pl-8 pr-3 py-1.5 text-sm rounded-md border border-border bg-surface-muted/50 focus:outline-none focus:ring-2 focus:ring-ring/40 focus:bg-surface"
           />
         </div>
+
+        <BriefingStatusPill />
 
         <button className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition">
           <Plus className="h-3.5 w-3.5" /> Quick create

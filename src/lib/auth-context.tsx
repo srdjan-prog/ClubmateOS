@@ -2,7 +2,8 @@ import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { useRole } from "@/lib/role-context";
-import { roleForPosition } from "@/lib/positions";
+import { roleForPosition, personaForPosition } from "@/lib/positions";
+import { useBriefing } from "@/lib/briefing-context";
 
 export type Profile = {
   id: string;
@@ -61,6 +62,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const { setRole } = useRole();
+  const { setPersona } = useBriefing();
 
   // Initial session + subscribe to auth changes. Keep this callback light (no
   // awaited Supabase calls) — profile loading happens in the effect below.
@@ -101,6 +103,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const p = mapProfile(data);
         setProfile(p);
         setRole(roleForPosition(p?.position));
+        const persona = personaForPosition(p?.position);
+        if (persona) setPersona(persona);
       });
     return () => {
       alive = false;
@@ -130,6 +134,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const p = mapProfile(data);
         setProfile(p);
         setRole(roleForPosition(p?.position));
+        const persona = personaForPosition(p?.position);
+        if (persona) setPersona(persona);
       },
     }),
     // setRole is stable from RoleProvider; profile/session/loading drive updates.

@@ -55,6 +55,7 @@ import { Route as ComplianceRouteImport } from './routes/compliance'
 import { Route as ClubRouteImport } from './routes/club'
 import { Route as ClosingReportRouteImport } from './routes/closing-report'
 import { Route as CalendarRouteImport } from './routes/calendar'
+import { Route as BriefingTriggersRouteImport } from './routes/briefing-triggers'
 import { Route as AcademyRouteImport } from './routes/academy'
 import { Route as ContractsRouteRouteImport } from './routes/contracts.route'
 import { Route as CockpitRouteRouteImport } from './routes/cockpit.route'
@@ -305,6 +306,11 @@ const CalendarRoute = CalendarRouteImport.update({
   path: '/calendar',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BriefingTriggersRoute = BriefingTriggersRouteImport.update({
+  id: '/briefing-triggers',
+  path: '/briefing-triggers',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AcademyRoute = AcademyRouteImport.update({
   id: '/academy',
   path: '/academy',
@@ -414,6 +420,7 @@ export interface FileRoutesByFullPath {
   '/cockpit': typeof CockpitRouteRouteWithChildren
   '/contracts': typeof ContractsRouteRouteWithChildren
   '/academy': typeof AcademyRoute
+  '/briefing-triggers': typeof BriefingTriggersRoute
   '/calendar': typeof CalendarRoute
   '/closing-report': typeof ClosingReportRoute
   '/club': typeof ClubRoute
@@ -479,6 +486,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/academy': typeof AcademyRoute
+  '/briefing-triggers': typeof BriefingTriggersRoute
   '/calendar': typeof CalendarRoute
   '/closing-report': typeof ClosingReportRoute
   '/club': typeof ClubRoute
@@ -547,6 +555,7 @@ export interface FileRoutesById {
   '/cockpit': typeof CockpitRouteRouteWithChildren
   '/contracts': typeof ContractsRouteRouteWithChildren
   '/academy': typeof AcademyRoute
+  '/briefing-triggers': typeof BriefingTriggersRoute
   '/calendar': typeof CalendarRoute
   '/closing-report': typeof ClosingReportRoute
   '/club': typeof ClubRoute
@@ -616,6 +625,7 @@ export interface FileRouteTypes {
     | '/cockpit'
     | '/contracts'
     | '/academy'
+    | '/briefing-triggers'
     | '/calendar'
     | '/closing-report'
     | '/club'
@@ -681,6 +691,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/academy'
+    | '/briefing-triggers'
     | '/calendar'
     | '/closing-report'
     | '/club'
@@ -748,6 +759,7 @@ export interface FileRouteTypes {
     | '/cockpit'
     | '/contracts'
     | '/academy'
+    | '/briefing-triggers'
     | '/calendar'
     | '/closing-report'
     | '/club'
@@ -816,6 +828,7 @@ export interface RootRouteChildren {
   CockpitRouteRoute: typeof CockpitRouteRouteWithChildren
   ContractsRouteRoute: typeof ContractsRouteRouteWithChildren
   AcademyRoute: typeof AcademyRoute
+  BriefingTriggersRoute: typeof BriefingTriggersRoute
   CalendarRoute: typeof CalendarRoute
   ClosingReportRoute: typeof ClosingReportRoute
   ClubRoute: typeof ClubRoute
@@ -1196,6 +1209,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CalendarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/briefing-triggers': {
+      id: '/briefing-triggers'
+      path: '/briefing-triggers'
+      fullPath: '/briefing-triggers'
+      preLoaderRoute: typeof BriefingTriggersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/academy': {
       id: '/academy'
       path: '/academy'
@@ -1371,6 +1391,7 @@ const rootRouteChildren: RootRouteChildren = {
   CockpitRouteRoute: CockpitRouteRouteWithChildren,
   ContractsRouteRoute: ContractsRouteRouteWithChildren,
   AcademyRoute: AcademyRoute,
+  BriefingTriggersRoute: BriefingTriggersRoute,
   CalendarRoute: CalendarRoute,
   ClosingReportRoute: ClosingReportRoute,
   ClubRoute: ClubRoute,

@@ -15,6 +15,7 @@ import { Toaster } from "@/components/shared/Dialog";
 import { RoleProvider } from "@/lib/role-context";
 import { ThemeProvider } from "@/lib/theme-context";
 import { AuthProvider, useAuth } from "@/lib/auth-context";
+import { BriefingProvider } from "@/lib/briefing-context";
 import { getAuthBootstrap } from "@/lib/auth.functions";
 
 import appCss from "../styles.css?url";
@@ -123,10 +124,12 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <RoleProvider>
-          <AuthProvider>
-            <Toaster />
-            <AuthGate />
-          </AuthProvider>
+          <BriefingProvider>
+            <AuthProvider>
+              <Toaster />
+              <AuthGate />
+            </AuthProvider>
+          </BriefingProvider>
         </RoleProvider>
       </ThemeProvider>
     </QueryClientProvider>

@@ -18,6 +18,7 @@ import {
 } from "@/lib/cockpit-data";
 import { useDimensions } from "@/lib/cockpit-data-db";
 import { getAllClubScores, computedOverallScore } from "@/lib/club-score";
+import { MondayBriefingBar } from "@/components/cockpit/MondayBriefing";
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   Wallet, ArrowLeftRight, Trophy, Users, GraduationCap, TrendingUp,
@@ -72,6 +73,9 @@ function CockpitOverview() {
         title="Cockpit"
         description="C-Level Performance-Cockpit: 20 strategische Dimensionen, gewichtet aggregiert, im Vergleich mit Top-5-Europa-Ligen."
       />
+
+      <MondayBriefingBar />
+
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <MetricCard label="Club Overall Score" value={`${clubOverall} / 100`} hint={clubOverall >= topOverall ? "Über Top-Europa" : "Unter Top-Europa"} />
