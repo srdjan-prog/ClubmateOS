@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader, SectionCard, PermissionWarning } from "@/components/shared/Primitives";
 import { StatusPill } from "@/components/shared/StatusPill";
-import { finance } from "@/lib/demo-data";
+import { useStore } from "@/lib/store";
 import {
   FinancialHealthBoard, CashRunwayHero, SalaryMassBreakdown, RevenueStreams, AcademyPipeline,
 } from "@/components/dashboard/ClubOSWidgets";
@@ -12,6 +12,7 @@ export const Route = createFileRoute("/finance")({
 });
 
 function FinancePage() {
+  const { finance } = useStore();
   const fmt = (n: number) => `€${(n / 1e6).toFixed(2)}m`;
   void fmt;
 

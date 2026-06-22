@@ -3,7 +3,7 @@ import { SectionCard, Avatar } from "@/components/shared/Primitives";
 import { StatusPill } from "@/components/shared/StatusPill";
 import { AnatomyBody, AMPEL_META, type AmpelStatus } from "@/components/medical/AnatomyBody";
 import { WellnessChart } from "@/components/medical/WellnessChart";
-import { players, medical } from "@/lib/demo-data";
+import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { Clock, Search, ChevronRight, Activity, ThumbsUp, ThumbsDown } from "lucide-react";
 import { setWellness, getWellness } from "@/lib/wellness-history";
@@ -31,18 +31,17 @@ const markerMap: Record<string, { x: number; y: number; severity: "low" | "mediu
   foot: { x: 0.42, y: 0.97, severity: "low" },
 };
 
-function markersFor(playerId: string) {
-  return medical
-    .filter(m => m.playerId === playerId)
-    .map(m => {
-      const key = Object.keys(markerMap).find(k => m.bodyArea.toLowerCase().includes(k));
-      return key ? { ...markerMap[key], label: m.condition } : null;
-    })
-    .filter(Boolean) as Array<{ x: number; y: number; severity: "low" | "medium" | "high" | "critical"; label?: string }>;
-}
-
 export function DailyRoundtable({ ampelByPlayer, onAmpelChange }: { ampelByPlayer: AmpelMap; onAmpelChange: (playerId: string, s: AmpelStatus) => void }) {
-  const squad = useMemo(() => players.filter(p => p.teamId === "t-1"), []);
+  const { players, medical } = useStore();
+  const markersFor = (playerId: string) =>
+    medical
+      .filter(m => m.playerId === playerId)
+      .map(m => {
+        const key = Object.keys(markerMap).find(k => m.bodyArea.toLowerCase().includes(k));
+        return key ? { ...markerMap[key], label: m.condition } : null;
+      })
+      .filter(Boolean) as Array<{ x: number; y: number; severity: "low" | "medium" | "high" | "critical"; label?: string }>;
+  const squad = useMemo(() => players.filter(p => p.teamId === "t-1"), [players]);
   const [selectedId, setSelectedId] = useState<string>(squad[0]?.id ?? "");
   const [query, setQuery] = useState("");
   const sessionsByPlayer = useSessionDecisions();

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { seedSampleContractDetails } from "./sample-contract-details";
+import { fetchTable } from "@/lib/db";
 
 
 export type ContractType = "Profivertrag" | "Leihe";
@@ -211,12 +212,22 @@ function readAllMerged(): Record<string, ContractDetails> {
 export function useAllContractDetails(): Record<string, ContractDetails> {
   const [all, setAll] = useState<Record<string, ContractDetails>>(() => readAllMerged());
   useEffect(() => {
-    setAll(readAllMerged());
-    const onStorage = (e: StorageEvent) => { if (e.key === KEY || e.key === HISTORY_KEY) setAll(readAllMerged()); };
-    const onFocus = () => setAll(readAllMerged());
+    let alive = true;
+    // Base = Supabase contract_details table; local edits/history override.
+    const refresh = async () => {
+      const local = readAllMerged();
+      const rows = await fetchTable<{ contractId: string; details: ContractDetails }>("contract_details");
+      const dbMap: Record<string, ContractDetails> = {};
+      for (const r of rows) dbMap[r.contractId] = { ...emptyContractDetails(), ...r.details };
+      if (alive) setAll({ ...dbMap, ...local });
+    };
+    void refresh();
+    const onStorage = (e: StorageEvent) => { if (e.key === KEY || e.key === HISTORY_KEY) void refresh(); };
+    const onFocus = () => void refresh();
     window.addEventListener("storage", onStorage);
     window.addEventListener("focus", onFocus);
     return () => {
+      alive = false;
       window.removeEventListener("storage", onStorage);
       window.removeEventListener("focus", onFocus);
     };

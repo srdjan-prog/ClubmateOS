@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader, SectionCard, MetricCard, AlertBanner } from "@/components/shared/Primitives";
 import { StatusPill } from "@/components/shared/StatusPill";
-import { facilities, bookings, inventory } from "@/lib/demo-data";
+import { useStore } from "@/lib/store";
 
 export const Route = createFileRoute("/operations")({
   head: () => ({ meta: [{ title: "Operations — FC Bayern OS" }, { name: "description", content: "Facilities, bookings, travel, kit & equipment inventory, vehicles, and matchday operations." }] }),
@@ -9,6 +9,7 @@ export const Route = createFileRoute("/operations")({
 });
 
 function OperationsPage() {
+  const { facilities, bookings, inventory } = useStore();
   const conflicts = bookings.filter(b => b.status === "conflict");
   return (
     <>

@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { useRole, type Role } from "@/lib/role-context";
+import { fetchTable, insertRow, updateRow, deleteRow } from "@/lib/db";
 
 export const POSITIONS = [
   "System Admin",
@@ -76,16 +77,12 @@ export function EmployeesProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    try {
-      const raw = localStorage.getItem(LS_EMP);
-      if (raw) setEmployees(JSON.parse(raw));
-    } catch {}
+    // Source of truth is the Supabase `employees` table; fall back to DEFAULTS.
+    fetchTable<Employee>("employees").then((rows) => {
+      if (rows.length) setEmployees(rows);
+    });
     setActiveId(localStorage.getItem(LS_ACTIVE));
   }, []);
-
-  useEffect(() => {
-    if (typeof window !== "undefined") localStorage.setItem(LS_EMP, JSON.stringify(employees));
-  }, [employees]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -99,12 +96,20 @@ export function EmployeesProvider({ children }: { children: React.ReactNode }) {
     employees,
     activeId,
     active,
-    addEmployee: e => setEmployees(prev => [...prev, { ...e, id: `e${Date.now()}` }]),
+    addEmployee: e => {
+      const emp = { ...e, id: `e${Date.now()}` };
+      setEmployees(prev => [...prev, emp]);
+      void insertRow("employees", emp);
+    },
     removeEmployee: id => {
       setEmployees(prev => prev.filter(e => e.id !== id));
       setActiveId(curr => (curr === id ? null : curr));
+      void deleteRow("employees", id);
     },
-    updateEmployee: (id, patch) => setEmployees(prev => prev.map(e => (e.id === id ? { ...e, ...patch } : e))),
+    updateEmployee: (id, patch) => {
+      setEmployees(prev => prev.map(e => (e.id === id ? { ...e, ...patch } : e)));
+      void updateRow("employees", id, patch);
+    },
     login: (id, password) => {
       const emp = employees.find(e => e.id === id);
       if (!emp || emp.password !== password) return false;

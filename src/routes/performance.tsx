@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { PageHeader, SectionCard, Avatar } from "@/components/shared/Primitives";
-import { players, teams } from "@/lib/demo-data";
+import { useStore } from "@/lib/store";
+import type { Player } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/performance")({
@@ -10,6 +11,7 @@ export const Route = createFileRoute("/performance")({
 });
 
 function PerformancePage() {
+  const { players, teams } = useStore();
   const [team, setTeam] = useState("t-1");
   const roster = players.filter(p => p.teamId === team);
   const topGoals = [...roster].sort((a, b) => b.goals - a.goals).slice(0, 6);
@@ -73,7 +75,7 @@ function PerformancePage() {
   );
 }
 
-function ReadinessCard({ roster }: { roster: typeof players }) {
+function ReadinessCard({ roster }: { roster: Player[] }) {
   const today = roster.slice(0, 8).map((p, i) => {
     const wellness = 4 + ((i * 3) % 5) / 4; // 4.0–5.0
     const sleep = 6 + ((i * 7) % 9) / 4;

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader, SectionCard, MetricCard, AlertBanner } from "@/components/shared/Primitives";
 import { StatusPill } from "@/components/shared/StatusPill";
-import { compliance } from "@/lib/demo-data";
+import { useStore } from "@/lib/store";
 
 export const Route = createFileRoute("/compliance")({
   head: () => ({ meta: [{ title: "Compliance — FC Bayern OS" }, { name: "description", content: "Compliance items, evidence, owners, due dates, and readiness reports." }] }),
@@ -9,6 +9,7 @@ export const Route = createFileRoute("/compliance")({
 });
 
 function CompliancePage() {
+  const { compliance } = useStore();
   const overdue = compliance.filter(c => new Date(c.dueDate) < new Date() && c.status !== "approved").length;
   const byStatus = (s: string) => compliance.filter(c => c.status === s).length;
 

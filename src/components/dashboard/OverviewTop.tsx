@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { SectionCard } from "@/components/shared/Primitives";
-import { teams, trainings, players } from "@/lib/demo-data";
+import { useStore } from "@/lib/store";
 import { Cake, Calendar, Newspaper, Trophy, Clock, Plane, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BundesligaLiveResults } from "@/components/dashboard/BundesligaLiveResults";
@@ -391,6 +391,7 @@ function LeagueResultsCard() {
 }
 
 function TrainingTodayCard() {
+  const { teams, trainings } = useStore();
   const now = new Date();
   const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   const endOfWindow = startOfDay + 2 * 864e5;
@@ -436,6 +437,7 @@ function TrainingTodayCard() {
 }
 
 function BirthdaysAndNewsCard() {
+  const { teams, players } = useStore();
   const now = new Date();
   const upcoming = useMemo(() => {
     return players
@@ -450,8 +452,7 @@ function BirthdaysAndNewsCard() {
       .filter(x => x.days <= 7)
       .sort((a, b) => a.days - b.days)
       .slice(0, 6);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [players]);
 
   return (
     <SectionCard title="Geburtstage & Neuigkeiten" description="Diese Woche">

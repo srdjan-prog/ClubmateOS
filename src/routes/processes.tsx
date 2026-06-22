@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { PageHeader, SectionCard, MetricCard } from "@/components/shared/Primitives";
 import { WorkflowStepper, LinkedRecords, KpiTile } from "@/components/shared/Governance";
-import { workflowTemplates, workflowInstances } from "@/lib/club-data";
+import { useWorkflowTemplates, useWorkflowInstances } from "@/lib/club-data-db";
 import { cn } from "@/lib/utils";
 import { Workflow, AlertTriangle } from "lucide-react";
 
@@ -22,6 +22,8 @@ const statusTone: Record<string, string> = {
 };
 
 function ProcessesPage() {
+  const workflowTemplates = useWorkflowTemplates();
+  const workflowInstances = useWorkflowInstances();
   const [selectedId, setSelectedId] = useState(workflowInstances[0]?.id);
   const [tab, setTab] = useState<"running" | "library">("running");
   const inst = workflowInstances.find(w => w.id === selectedId);

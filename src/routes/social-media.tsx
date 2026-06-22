@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { PageHeader, SectionCard, MetricCard } from "@/components/shared/Primitives";
 import { Avatar } from "@/components/shared/Primitives";
-import { players } from "@/lib/demo-data";
+import { useStore } from "@/lib/store";
+import type { Player } from "@/lib/types";
 import { RefreshCw, Instagram, Facebook, Twitter, Heart, MessageCircle, AlertTriangle, TrendingUp, ShieldCheck } from "lucide-react";
 
 export const Route = createFileRoute("/social-media")({
@@ -79,7 +80,7 @@ function nextEightAM(now = new Date()) {
   return next;
 }
 
-function generateFeed(): Feed {
+function generateFeed(players: Player[]): Feed {
   const dk = dayKey();
   const firstTeam = players.filter((p) => p.teamId === "t-1").slice(0, 22);
   const posts: Post[] = [];
@@ -164,6 +165,7 @@ function fmtNum(n: number) {
 }
 
 function SocialMediaPage() {
+  const { players } = useStore();
   const [feed, setFeed] = useState<Feed | null>(() => (typeof window !== "undefined" ? loadFeed() : null));
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState<"all" | Platform | Sentiment>("all");
@@ -171,12 +173,12 @@ function SocialMediaPage() {
   const refresh = useCallback(() => {
     setLoading(true);
     setTimeout(() => {
-      const f = generateFeed();
+      const f = generateFeed(players);
       setFeed(f);
       saveFeed(f);
       setLoading(false);
     }, 500);
-  }, []);
+  }, [players]);
 
   // Auto-refresh: on mount if stale, plus schedule for next 08:00.
   useEffect(() => {

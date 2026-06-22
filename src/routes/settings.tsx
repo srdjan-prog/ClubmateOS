@@ -4,7 +4,7 @@ import { PageHeader, SectionCard } from "@/components/shared/Primitives";
 import { StatusPill } from "@/components/shared/StatusPill";
 import { Field, TextInput, Select, PrimaryButton, GhostButton, toast } from "@/components/shared/Dialog";
 import { useEmployees, POSITIONS, type Position } from "@/lib/employees-context";
-import { club, seasons, activity } from "@/lib/demo-data";
+import { useStore } from "@/lib/store";
 import { Trash2 } from "lucide-react";
 
 export const Route = createFileRoute("/settings")({
@@ -31,6 +31,7 @@ const ROLES = [
 ];
 
 function SettingsPage() {
+  const { club, seasons, activity } = useStore();
   return (
     <>
       <PageHeader title="Settings" description="Configure the club, seasons, users, roles, workflows, and audit logs." />

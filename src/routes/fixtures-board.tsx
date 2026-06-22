@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { PageHeader, SectionCard } from "@/components/shared/Primitives";
 import { useStore } from "@/lib/store";
+import { useTableRaw } from "@/lib/db";
 import { Trophy, Calendar, Cake, Bell, Newspaper, GraduationCap, ArrowRight } from "lucide-react";
 
 export const Route = createFileRoute("/fixtures-board")({
@@ -116,12 +117,7 @@ function FixturesBoardPage() {
       .slice(0, 6);
   }, [players]);
 
-  const news = [
-    { cat: "Allgemein", title: "Stadium renovation kicks off Phase 2", time: "2h ago" },
-    { cat: "Fitness", title: "New isokinetic protocol rolled out for squad", time: "Yesterday" },
-    { cat: "Mannschaftsrat", title: "Captain rotation agreed for European nights", time: "2d ago" },
-    { cat: "Eindrücke", title: "Photo recap — open training day", time: "3d ago" },
-  ];
+  const news = useTableRaw<{ cat: string; title: string; time: string }>("fixtures_news");
 
   const fmtDate = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" });
   const fmtDay = (d: Date) => d.toLocaleString("en-GB", { weekday: "short", day: "2-digit", month: "2-digit" });

@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { PageHeader, SectionCard } from "@/components/shared/Primitives";
 import { Newspaper, Search } from "lucide-react";
+import { useTableRaw } from "@/lib/db";
 
 export const Route = createFileRoute("/news")({
   head: () => ({ meta: [{ title: "News — FC Bayern OS" }, { name: "description", content: "Club news feed: general, fitness, team council and impressions." }] }),
@@ -10,23 +11,13 @@ export const Route = createFileRoute("/news")({
 
 type News = { id: string; cat: "Allgemein" | "Fitness" | "Mannschaftsrat" | "Eindrücke und Inputs"; title: string; body: string; date: string; author: string };
 
-const items: News[] = [
-  { id: "n1", cat: "Allgemein", title: "Stadium renovation kicks off Phase 2", body: "The east-stand seating upgrade starts next week. Access via gate B until completion.", date: "2026-05-26", author: "Sofia Rocha" },
-  { id: "n2", cat: "Fitness", title: "New isokinetic protocol rolled out", body: "Quadriceps/hamstring symmetry tested every 6 weeks starting June.", date: "2026-05-25", author: "Pedro Almeida" },
-  { id: "n3", cat: "Mannschaftsrat", title: "Captain rotation for European nights", body: "Vice-captains agreed: rotation defined per competition phase.", date: "2026-05-24", author: "Rui Carvalho" },
-  { id: "n4", cat: "Eindrücke und Inputs", title: "Open training day — photo recap", body: "1,800 fans attended. Player meet-and-greet ran 45 minutes over schedule.", date: "2026-05-23", author: "Comms team" },
-  { id: "n5", cat: "Allgemein", title: "New travel partner confirmed", body: "Charter agreement signed for 2026/27 European fixtures.", date: "2026-05-22", author: "Carlos Mendes" },
-  { id: "n6", cat: "Fitness", title: "Recovery suite extended hours", body: "Cryo & contrast pools open until 22:00 on match-day +1.", date: "2026-05-21", author: "Ana Silva" },
-  { id: "n7", cat: "Mannschaftsrat", title: "Bonus pool distribution agreed", body: "Cup win bonus split confirmed: 65% squad / 25% staff / 10% academy.", date: "2026-05-20", author: "Inês Ribeiro" },
-  { id: "n8", cat: "Eindrücke und Inputs", title: "Player feedback — pre-season camp", body: "High marks on facility and nutrition. Wifi and travel comfort flagged.", date: "2026-05-19", author: "Players' rep" },
-];
-
 const cats = ["Alle", "Allgemein", "Fitness", "Mannschaftsrat", "Eindrücke und Inputs"] as const;
 
 function NewsPage() {
+  const items = useTableRaw<News>("news_items");
   const [cat, setCat] = useState<typeof cats[number]>("Alle");
   const [q, setQ] = useState("");
-  const filtered = useMemo(() => items.filter(i => (cat === "Alle" || i.cat === cat) && (q === "" || (i.title + i.body).toLowerCase().includes(q.toLowerCase()))), [cat, q]);
+  const filtered = useMemo(() => items.filter(i => (cat === "Alle" || i.cat === cat) && (q === "" || (i.title + i.body).toLowerCase().includes(q.toLowerCase()))), [items, cat, q]);
   return (
     <>
       <PageHeader title="Neuigkeiten" description="Club-wide announcements organised by channel." />

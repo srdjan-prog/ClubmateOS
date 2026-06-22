@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { PageHeader, SectionCard } from "@/components/shared/Primitives";
+import { useTableRaw } from "@/lib/db";
 
 export const Route = createFileRoute("/calendar")({
   head: () => ({ meta: [{ title: "Calendar — Sporting Director" }, { name: "description", content: "Personal weekly calendar for the Sporting Director with all club events colour-coded by type." }] }),
@@ -34,63 +35,6 @@ const TYPES: Record<EventType, { label: string; bg: string; border: string; text
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-// Christoph Freund — simulated working week
-const EVENTS: Evt[] = [
-  // Monday
-  { id: "m1", day: 0, start: "07:30", end: "08:00", title: "Morning espresso & news brief", location: "Säbener Str. office", type: "personal" },
-  { id: "m2", day: 0, start: "08:00", end: "09:00", title: "1:1 Max Eberl (Board sync)", location: "Executive floor", type: "board" },
-  { id: "m3", day: 0, start: "09:30", end: "10:30", title: "Medical meeting — squad availability", location: "Medical center", type: "medical" },
-  { id: "m4", day: 0, start: "11:00", end: "12:30", title: "Training session observation", location: "Pitch 1", type: "training" },
-  { id: "m5", day: 0, start: "13:00", end: "14:00", title: "Lunch with Vincent Kompany", location: "Players' restaurant", type: "meal" },
-  { id: "m6", day: 0, start: "15:00", end: "16:30", title: "Scouting review — Bundesliga MD shortlist", location: "Scouting room", type: "scouting" },
-  { id: "m7", day: 0, start: "17:00", end: "18:00", title: "Call: Pini Zahavi (agent)", type: "advisor" },
-
-  // Tuesday
-  { id: "t1", day: 1, start: "08:00", end: "08:30", title: "Inbox & day planning", type: "personal" },
-  { id: "t2", day: 1, start: "09:00", end: "10:00", title: "Physio briefing — return-to-play", location: "Medical center", type: "medical" },
-  { id: "t3", day: 1, start: "10:30", end: "12:00", title: "Training session", location: "Pitch 1", type: "training" },
-  { id: "t4", day: 1, start: "12:30", end: "13:30", title: "Lunch — Academy director", location: "Campus", type: "meal" },
-  { id: "t5", day: 1, start: "14:00", end: "15:30", title: "Scouting — Brazilian U20 longlist", location: "Scouting room", type: "scouting" },
-  { id: "t6", day: 1, start: "16:00", end: "17:00", title: "Media briefing prep", location: "PR office", type: "media" },
-  { id: "t7", day: 1, start: "17:30", end: "18:30", title: "Agent meeting — Sturm (Roca)", location: "Office", type: "advisor" },
-
-  // Wednesday — Matchday
-  { id: "w1", day: 2, start: "08:30", end: "09:30", title: "Pre-match medical update", location: "Medical center", type: "medical" },
-  { id: "w2", day: 2, start: "10:00", end: "11:00", title: "Tactical briefing with coaches", location: "Coaches room", type: "meeting" },
-  { id: "w3", day: 2, start: "12:00", end: "13:00", title: "Lunch", location: "Allianz Arena", type: "meal" },
-  { id: "w4", day: 2, start: "14:00", end: "15:30", title: "Board pre-match hospitality", location: "Allianz Arena", type: "board" },
-  { id: "w5", day: 2, start: "18:45", end: "21:00", title: "FC Bayern vs Bayer Leverkusen", location: "Allianz Arena", type: "match" },
-  { id: "w6", day: 2, start: "21:15", end: "22:00", title: "Post-match media round", location: "Mixed zone", type: "media" },
-
-  // Thursday
-  { id: "th1", day: 3, start: "08:00", end: "09:00", title: "Family breakfast", type: "personal" },
-  { id: "th2", day: 3, start: "09:30", end: "10:30", title: "Match debrief with coaching staff", location: "Coaches room", type: "meeting" },
-  { id: "th3", day: 3, start: "11:00", end: "12:00", title: "Medical — post-match assessments", location: "Medical center", type: "medical" },
-  { id: "th4", day: 3, start: "12:30", end: "14:00", title: "Lunch — Jorge Mendes", location: "Käfer Schänke", type: "advisor" },
-  { id: "th5", day: 3, start: "14:30", end: "16:00", title: "Scouting — winter window targets", location: "Scouting room", type: "scouting" },
-  { id: "th6", day: 3, start: "16:30", end: "17:30", title: "Contract review — extensions", location: "Office", type: "meeting" },
-
-  // Friday
-  { id: "f1", day: 4, start: "08:00", end: "08:30", title: "Run along Isar", type: "personal" },
-  { id: "f2", day: 4, start: "09:00", end: "10:00", title: "Medical meeting (pre-MD-1)", location: "Medical center", type: "medical" },
-  { id: "f3", day: 4, start: "10:30", end: "12:00", title: "MD-1 training", location: "Pitch 1", type: "training" },
-  { id: "f4", day: 4, start: "12:30", end: "13:30", title: "Lunch with Uli Hoeneß", location: "Boardroom", type: "board" },
-  { id: "f5", day: 4, start: "14:00", end: "15:00", title: "Press conference attendance", location: "Media center", type: "media" },
-  { id: "f6", day: 4, start: "15:30", end: "17:00", title: "Scouting global call (LATAM)", location: "Video room", type: "scouting" },
-  { id: "f7", day: 4, start: "18:00", end: "19:30", title: "Dinner — Klaus Allofs (advisor)", location: "Restaurant Tantris", type: "advisor" },
-
-  // Saturday — Away match
-  { id: "s1", day: 5, start: "10:00", end: "11:00", title: "Travel to Dortmund", type: "personal" },
-  { id: "s2", day: 5, start: "13:00", end: "14:00", title: "Team lunch", location: "Team hotel", type: "meal" },
-  { id: "s3", day: 5, start: "15:30", end: "17:30", title: "Borussia Dortmund vs FC Bayern", location: "Signal Iduna Park", type: "match" },
-  { id: "s4", day: 5, start: "17:45", end: "18:30", title: "Post-match media", location: "Stadium", type: "media" },
-
-  // Sunday
-  { id: "su1", day: 6, start: "10:00", end: "11:00", title: "Family time", type: "personal" },
-  { id: "su2", day: 6, start: "12:00", end: "13:30", title: "Sunday lunch — family", type: "meal" },
-  { id: "su3", day: 6, start: "16:00", end: "17:00", title: "Weekly planning & notes", location: "Home office", type: "personal" },
-];
-
 const DAY_START = 7; // 07:00
 const DAY_END = 23;  // 23:00
 const HOUR_PX = 56;
@@ -98,6 +42,7 @@ const HOUR_PX = 56;
 function toMin(t: string) { const [h, m] = t.split(":").map(Number); return h * 60 + m; }
 
 function CalendarPage() {
+  const EVENTS = useTableRaw<Evt>("calendar_events");
   const [weekOffset, setWeekOffset] = useState(0);
 
   const weekDates = useMemo(() => {

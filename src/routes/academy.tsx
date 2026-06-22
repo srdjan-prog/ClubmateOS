@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { PageHeader, SectionCard, MetricCard, Avatar, PermissionWarning } from "@/components/shared/Primitives";
 import { StatusPill } from "@/components/shared/StatusPill";
-import { players, teams, guardians, developmentPlans, matches } from "@/lib/demo-data";
+import { useStore } from "@/lib/store";
 import { GraduationCap, Users, Baby, ShieldCheck, ChevronRight } from "lucide-react";
 
 export const Route = createFileRoute("/academy")({
@@ -11,6 +11,7 @@ export const Route = createFileRoute("/academy")({
 });
 
 function AcademyPage() {
+  const { players, teams, guardians, developmentPlans, matches } = useStore();
   const academyTeams = teams.filter(t => t.level === "Academy" || ["U23","U19","U17","U16","U15","U14","U13","U12"].some(ag => t.ageGroup === ag));
   const academyPlayers = players.filter(p => academyTeams.some(t => t.id === p.teamId));
   const minors = academyPlayers.filter(p => p.isMinor);

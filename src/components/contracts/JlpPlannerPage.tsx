@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { PageHeader, SectionCard, MetricCard } from "@/components/shared/Primitives";
-import { contracts } from "@/lib/demo-data";
+import { useStore } from "@/lib/store";
 import {
   useAllContractDetails,
   emptyContractDetails,
@@ -30,8 +30,9 @@ function clonePlan(p: Plan): Plan {
 }
 
 export function JlpPlannerPage() {
+  const { contracts } = useStore();
   const all = useAllContractDetails();
-  const playerContracts = useMemo(() => contracts.filter(c => c.personType === "player"), []);
+  const playerContracts = useMemo(() => contracts.filter(c => c.personType === "player"), [contracts]);
 
   const [plan, setPlan] = useState<Plan>(() => readPlan());
   const [draft, setDraft] = useState<Plan>(() => clonePlan(readPlan()));

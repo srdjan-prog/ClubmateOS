@@ -12,7 +12,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { contracts } from "@/lib/demo-data";
+import { useStore } from "@/lib/store";
 import {
   useContractDetails, contractLengthLabel, contractMonths,
   JLP_TIERS, JLP_TIER_PERCENT, jlpPayout, jlpTiersUnlocked,
@@ -33,6 +33,7 @@ export const Route = createFileRoute("/contracts/$contractId")({
 
 function ContractDetailPage() {
   const { contractId } = Route.useParams();
+  const { contracts } = useStore();
   const contract = contracts.find(c => c.id === contractId);
   const { details, save, startNew, selectEntry, deleteEntry, activeId, entries } = useContractDetails(contractId);
   const [confirmDelete, setConfirmDelete] = useState(false);

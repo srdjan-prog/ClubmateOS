@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { PageHeader, SectionCard, AlertBanner, Avatar } from "@/components/shared/Primitives";
-import { players, medical } from "@/lib/demo-data";
+import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { Printer, FileText } from "lucide-react";
 
@@ -17,11 +17,12 @@ function h(s: string) { let n = 2166136261; for (let i = 0; i < s.length; i++) {
 function rand(seed: string) { return (h(seed) % 1000) / 1000; }
 
 function ClosingReportPage() {
+  const { players, medical } = useStore();
   const injuredFirst = useMemo(() => {
     const ids = new Set(medical.map(m => m.playerId));
     return [...players.filter(p => ids.has(p.id)), ...players.filter(p => !ids.has(p.id))];
-  }, []);
-  const [playerId, setPlayerId] = useState(injuredFirst[0].id);
+  }, [players, medical]);
+  const [playerId, setPlayerId] = useState(injuredFirst[0]?.id);
 
   return (
     <>
@@ -47,6 +48,7 @@ function ClosingReportPage() {
 }
 
 function Report({ playerId }: { playerId: string }) {
+  const { players, medical } = useStore();
   const player = players.find(p => p.id === playerId)!;
   const med = medical.find(m => m.playerId === playerId);
 

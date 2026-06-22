@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { PageHeader, SectionCard, MetricCard } from "@/components/shared/Primitives";
 import { Plus, Search, Clock, Users, Target, Flame } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useTableRaw } from "@/lib/db";
 
 export const Route = createFileRoute("/exercises")({
   head: () => ({ meta: [
@@ -28,18 +29,6 @@ interface Exercise {
 
 const categories: Category[] = ["Warm-up", "Conditioning", "Small-sided", "Technique", "Positional", "Game forms", "Attacking patterns", "Tactics", "Other"];
 
-const seed: Exercise[] = [
-  { id: "ex-1", name: "Activation circuit", category: "Warm-up", duration: 12, players: "Full squad", intensity: 2, owner: "Rui Carvalho", description: "Mobility, dynamic stretching, neuro-activation. Sequenced as 6 stations × 90 s.", tags: ["mobility", "neuro"] },
-  { id: "ex-2", name: "Rondo 4v2", category: "Small-sided", duration: 15, players: "6", intensity: 3, owner: "Rui Carvalho", description: "Two-touch maximum, second touch must be forward. Defenders rotate after 2 turnovers.", tags: ["possession", "first-touch"] },
-  { id: "ex-3", name: "Interval shuttle 30/30", category: "Conditioning", duration: 20, players: "Position groups", intensity: 5, owner: "Joana Costa", description: "30 s @ 95% HRmax / 30 s recovery × 12. GPS load target: 1.6 m/s² avg accel.", tags: ["aerobic", "gps-target"] },
-  { id: "ex-4", name: "Finishing combinations — channel runs", category: "Attacking patterns", duration: 25, players: "Forwards + wingers", intensity: 4, owner: "Rui Carvalho", description: "Wide overload → diagonal cutback → far-post arrival. 3 variations on cue.", tags: ["finishing", "cutback"] },
-  { id: "ex-5", name: "8v8 +2 jokers — directional", category: "Game forms", duration: 30, players: "18", intensity: 4, owner: "Tiago Lopes", description: "Half-pitch directional with jokers in possession. Goals counted only on third-line entry.", tags: ["build-up", "transition"] },
-  { id: "ex-6", name: "GK distribution under pressure", category: "Technique", duration: 18, players: "GKs + 4 outfield", intensity: 3, owner: "Pedro Almeida", description: "Trigger from coach call. Three distribution profiles: short, channel, switch.", tags: ["gk", "build-up"] },
-  { id: "ex-7", name: "Back-line shape vs. 3-2 build", category: "Tactics", duration: 22, players: "Defenders + mids", intensity: 3, owner: "Rui Carvalho", description: "Walk-through then live. Cover-shadow on near-side CB, half-turn to switch.", tags: ["pressing", "shape"] },
-  { id: "ex-8", name: "Positional rondo — third-man", category: "Positional", duration: 20, players: "10", intensity: 3, owner: "Tiago Lopes", description: "Third-man runs only score. Defenders rotate, attackers rotate by line.", tags: ["positional", "third-man"] },
-  { id: "ex-9", name: "Cool-down + recovery flow", category: "Other", duration: 10, players: "Full squad", intensity: 1, owner: "Pedro Almeida", description: "Static stretching, breath-work, foam roll. Closes every session.", tags: ["recovery"] },
-];
-
 const catTone: Record<Category, string> = {
   "Warm-up": "bg-sky-500/10 text-sky-300 ring-sky-500/20",
   "Conditioning": "bg-rose-500/10 text-rose-300 ring-rose-500/20",
@@ -53,6 +42,7 @@ const catTone: Record<Category, string> = {
 };
 
 function ExercisesPage() {
+  const seed = useTableRaw<Exercise>("exercises");
   const [cat, setCat] = useState<Category | "All">("All");
   const [scope, setScope] = useState<"all" | "mine">("all");
   const [q, setQ] = useState("");
@@ -61,13 +51,13 @@ function ExercisesPage() {
     (cat === "All" || e.category === cat) &&
     (scope === "all" || e.owner === "Rui Carvalho") &&
     (q === "" || e.name.toLowerCase().includes(q.toLowerCase()) || e.tags.some(t => t.includes(q.toLowerCase())))
-  ), [cat, scope, q]);
+  ), [cat, scope, q, seed]);
 
   const counts = useMemo(() => {
     const m: Record<string, number> = { All: seed.length };
     categories.forEach(c => { m[c] = seed.filter(e => e.category === c).length; });
     return m;
-  }, []);
+  }, [seed]);
 
   return (
     <>
@@ -85,7 +75,7 @@ function ExercisesPage() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <MetricCard label="Exercises" value={seed.length} hint="Club catalogue" />
         <MetricCard label="Categories" value={categories.length} />
-        <MetricCard label="Avg. duration" value={`${Math.round(seed.reduce((a, e) => a + e.duration, 0) / seed.length)} min`} />
+        <MetricCard label="Avg. duration" value={`${seed.length ? Math.round(seed.reduce((a, e) => a + e.duration, 0) / seed.length) : 0} min`} />
         <MetricCard label="My exercises" value={seed.filter(e => e.owner === "Rui Carvalho").length} hint="Authored by you" />
       </div>
 

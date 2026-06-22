@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { PageHeader, SectionCard, MetricCard, AlertBanner } from "@/components/shared/Primitives";
 import { StatusPill } from "@/components/shared/StatusPill";
 import { Dialog, Field, TextInput, NumberInput, Select, Textarea, PrimaryButton, GhostButton, toast } from "@/components/shared/Dialog";
-import { regWindows } from "@/lib/demo-data";
+import { useStore } from "@/lib/store";
 import {
   listTransfers, createTransfer, updateTransfer, deleteTransfer,
   listLoans, upsertLoan, listAlerts, acknowledgeAlert, runAlertJob,
@@ -21,6 +21,7 @@ const STAGES: DealStatus[] = ["idea","shortlisted","contact_made","negotiation",
 const DEAL_TYPES: DealType[] = ["incoming","outgoing","loan_in","loan_out","renewal","free_agent"];
 
 function TransfersPage() {
+  const { regWindows } = useStore();
   const qc = useQueryClient();
   const [openId, setOpenId] = useState<string | null>(null);
   const [newOpen, setNewOpen] = useState(false);

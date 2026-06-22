@@ -1,5 +1,5 @@
 import { MetricCard } from "@/components/shared/Primitives";
-import { contracts } from "@/lib/demo-data";
+import { useStore } from "@/lib/store";
 import { useAllContractDetails, emptyContractDetails, type ContractDetails, type TitelPraemie } from "@/lib/contract-details";
 import { Wallet, TrendingUp, Trophy, CalendarDays, PiggyBank, BarChart3, Target, ShieldCheck } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -75,8 +75,9 @@ const fmt = (n: number) => `€ ${Math.round(n).toLocaleString("de-DE")}`;
 
 
 export function PlayerContractsSummary() {
+  const { contracts } = useStore();
   const all = useAllContractDetails();
-  const playerContracts = useMemo(() => contracts.filter(c => c.personType === "player"), []);
+  const playerContracts = useMemo(() => contracts.filter(c => c.personType === "player"), [contracts]);
 
   const [budgetStr, setBudgetStr] = useState<string>(() => {
     if (typeof window === "undefined") return "";

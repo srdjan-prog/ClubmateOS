@@ -1,18 +1,19 @@
 import { Link } from "@tanstack/react-router";
 import { PageHeader, SectionCard, PermissionWarning } from "@/components/shared/Primitives";
 import { StatusPill } from "@/components/shared/StatusPill";
-import { contracts } from "@/lib/demo-data";
+import { useStore } from "@/lib/store";
 import { useAllContractDetails, useAllContractSavedAt } from "@/lib/contract-details";
 import { ChevronRight } from "lucide-react";
 import { useMemo } from "react";
 import { PlayerContractsSummary } from "./PlayerContractsSummary";
 
 export function ContractsListPage({ personType, title }: { personType: "player" | "staff"; title: string }) {
+  const { contracts } = useStore();
   const all = useAllContractDetails();
   const savedAtMap = useAllContractSavedAt();
   const isPlayers = personType === "player";
 
-  const playerContracts = useMemo(() => contracts.filter(c => c.personType === personType), [personType]);
+  const playerContracts = useMemo(() => contracts.filter(c => c.personType === personType), [contracts, personType]);
 
   const rows = useMemo(() => playerContracts.map(c => {
     const d = all[c.id];

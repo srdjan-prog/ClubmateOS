@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { PageHeader, SectionCard, MetricCard } from "@/components/shared/Primitives";
 import { StatusPill } from "@/components/shared/StatusPill";
-import { documents } from "@/lib/demo-data";
+import { useStore } from "@/lib/store";
 
 export const Route = createFileRoute("/documents")({
   head: () => ({ meta: [{ title: "Documents — FC Bayern OS" }, { name: "description", content: "Document vault with confidentiality levels, expiry alerts, versions, and linked records." }] }),
@@ -10,6 +10,7 @@ export const Route = createFileRoute("/documents")({
 });
 
 function DocumentsPage() {
+  const { documents } = useStore();
   const [conf, setConf] = useState("all");
   const filtered = documents.filter(d => conf === "all" || d.confidentiality === conf);
   const expiringSoon = documents.filter(d => d.expiry && (new Date(d.expiry).getTime() - Date.now()) / 864e5 < 60).length;
