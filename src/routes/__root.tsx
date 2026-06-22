@@ -4,15 +4,23 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
+  useNavigate,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { AppShell } from "@/components/layout/AppShell";
+import { Toaster } from "@/components/shared/Dialog";
 import { RoleProvider } from "@/lib/role-context";
-import { EmployeesProvider } from "@/lib/employees-context";
 import { ThemeProvider } from "@/lib/theme-context";
+import { AuthProvider, useAuth } from "@/lib/auth-context";
+import { getAuthBootstrap } from "@/lib/auth.functions";
 
 import appCss from "../styles.css?url";
+
+// Public routes render without the AppShell chrome and don't require a session.
+const PUBLIC_PATHS = ["/login", "/register", "/forgot-password", "/reset-password", "/setup"];
 
 function NotFoundComponent() {
   return (
@@ -91,12 +99,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: React.ReactNode }) {
+  // suppressHydrationWarning on <html>/<body> only: browser extensions commonly
+  // inject attributes here (e.g. `inmaintabuse`) before React hydrates, which
+  // otherwise trips a hydration-mismatch warning. This suppresses attribute/text
+  // diffs on these two elements only — real mismatches in children still surface.
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
-      <body>
+      <body suppressHydrationWarning>
         {children}
         <Scripts />
       </body>
@@ -111,13 +123,50 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <RoleProvider>
-          <EmployeesProvider>
-            <AppShell>
-              <Outlet />
-            </AppShell>
-          </EmployeesProvider>
+          <AuthProvider>
+            <Toaster />
+            <AuthGate />
+          </AuthProvider>
         </RoleProvider>
       </ThemeProvider>
     </QueryClientProvider>
+  );
+}
+
+// Gates the app: public auth pages render bare; everything else requires a
+// session. Sessions live in localStorage (client-only), so the decision is made
+// after hydration. Unauthenticated visitors are sent to /setup (first run) or
+// /login.
+function AuthGate() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isPublic = PUBLIC_PATHS.includes(pathname);
+  const { session, loading } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (isPublic || loading || session) return;
+    let alive = true;
+    getAuthBootstrap().then((res) => {
+      if (alive) navigate({ to: res.needsSetup ? "/setup" : "/login" });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [isPublic, loading, session, navigate]);
+
+  if (isPublic) return <Outlet />;
+
+  if (loading || !session) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="h-6 w-6 rounded-full border-2 border-border border-t-primary animate-spin" />
+      </div>
+    );
+  }
+
+  return (
+    <AppShell>
+      <Outlet />
+    </AppShell>
   );
 }

@@ -1,11 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { PageHeader, SectionCard } from "@/components/shared/Primitives";
+import { useEffect, useState } from "react";
+import { PageHeader, SectionCard, Avatar } from "@/components/shared/Primitives";
 import { StatusPill } from "@/components/shared/StatusPill";
 import { Field, TextInput, Select, PrimaryButton, GhostButton, toast } from "@/components/shared/Dialog";
-import { useEmployees, POSITIONS, type Position } from "@/lib/employees-context";
+import { POSITIONS, type Position } from "@/lib/positions";
+import { useAuth } from "@/lib/auth-context";
+import { inviteUser, setUserStatus } from "@/lib/auth.functions";
+import { fetchTable } from "@/lib/db";
 import { useStore } from "@/lib/store";
-import { Trash2 } from "lucide-react";
+import { Copy } from "lucide-react";
 
 export const Route = createFileRoute("/settings")({
   head: () => ({ meta: [{ title: "Settings — FC Bayern OS" }, { name: "description", content: "Club settings, season, sports/stat configuration, roles, permissions, workflows, audit log." }] }),
@@ -115,75 +118,159 @@ function SettingsPage() {
         </ul>
       </SectionCard>
 
-      <EmployeeAccounts />
+      <UserAccounts />
     </>
   );
 }
 
-function EmployeeAccounts() {
-  const { employees, addEmployee, removeEmployee, updateEmployee } = useEmployees();
-  const [name, setName] = useState("");
-  const [position, setPosition] = useState<Position>("Head Coach");
-  const [password, setPassword] = useState("");
+type ProfileRow = {
+  id: string;
+  email: string | null;
+  fullName: string | null;
+  position: string | null;
+  role: string;
+  status: string;
+};
 
-  function submit() {
-    if (!name.trim() || !password.trim()) {
-      toast("Name and password are required", "danger");
+function UserAccounts() {
+  const { isAdmin, user } = useAuth();
+  const [rows, setRows] = useState<ProfileRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [email, setEmail] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [position, setPosition] = useState<Position>("Head Coach");
+  const [makeAdmin, setMakeAdmin] = useState(false);
+  const [inviteLink, setInviteLink] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function load() {
+    setLoading(true);
+    const data = await fetchTable<ProfileRow>("profiles", { order: "created_at" });
+    setRows(data);
+    setLoading(false);
+  }
+
+  useEffect(() => {
+    if (isAdmin) load();
+  }, [isAdmin]);
+
+  if (!isAdmin) return null;
+
+  async function invite() {
+    if (!email.trim() || !fullName.trim()) {
+      toast("Email and name are required", "danger");
       return;
     }
-    addEmployee({ name: name.trim(), position, password: password.trim() });
-    toast(`Added ${name}`, "success");
-    setName("");
-    setPassword("");
+    setBusy(true);
+    try {
+      const res = await inviteUser({
+        data: {
+          email: email.trim(),
+          fullName: fullName.trim(),
+          position,
+          makeAdmin,
+          origin: window.location.origin,
+        },
+      });
+      setInviteLink(res.inviteLink);
+      toast(`Invited ${email}`, "success");
+      setEmail("");
+      setFullName("");
+      setMakeAdmin(false);
+      load();
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Invite failed", "danger");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function toggleStatus(row: ProfileRow) {
+    const next = row.status === "disabled" ? "active" : "disabled";
+    const who = row.fullName ?? row.email ?? "user";
+    try {
+      await setUserStatus({ data: { userId: row.id, status: next } });
+      toast(next === "disabled" ? `Disabled ${who}` : `Enabled ${who}`, "success");
+      load();
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Update failed", "danger");
+    }
   }
 
   return (
-    <SectionCard title="Employee accounts" description="System admin: add employees and assign passwords. Each employee signs in from the All views menu in the header.">
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-4">
-        <Field label="Name" required>
-          <TextInput value={name} onChange={e => setName(e.target.value)} placeholder="Full name" />
+    <SectionCard title="User accounts" description="System admin: invite people by email and manage access. Invites are link-based — copy and share the link with the invitee.">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-3 mb-4">
+        <Field label="Email" required>
+          <TextInput type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="person@club.com" />
+        </Field>
+        <Field label="Full name" required>
+          <TextInput value={fullName} onChange={e => setFullName(e.target.value)} placeholder="Full name" />
         </Field>
         <Field label="Position" required>
           <Select value={position} onChange={e => setPosition(e.target.value as Position)}>
             {POSITIONS.map(p => <option key={p} value={p}>{p}</option>)}
           </Select>
         </Field>
-        <Field label="Password" required>
-          <TextInput type="text" value={password} onChange={e => setPassword(e.target.value)} placeholder="Set password" />
+        <Field label="Access">
+          <label className="flex items-center gap-2 text-xs h-[34px]">
+            <input type="checkbox" checked={makeAdmin} onChange={e => setMakeAdmin(e.target.checked)} />
+            Grant admin
+          </label>
         </Field>
         <div className="flex items-end">
-          <PrimaryButton onClick={submit} className="w-full justify-center">Add employee</PrimaryButton>
+          <PrimaryButton onClick={invite} disabled={busy} className="w-full justify-center">
+            {busy ? "Inviting…" : "Send invite"}
+          </PrimaryButton>
         </div>
       </div>
 
-      <ul className="divide-y divide-border -mx-5">
-        {employees.length === 0 && (
-          <li className="px-5 py-3 text-sm text-muted-foreground">No employees yet.</li>
-        )}
-        {employees.map(emp => (
-          <li key={emp.id} className="px-5 py-2 flex items-center gap-3 text-sm">
+      {inviteLink && (
+        <div className="mb-4 rounded-md border border-border bg-surface-muted/40 p-3">
+          <div className="text-xs font-medium mb-1">Invite link</div>
+          <div className="flex items-center gap-2">
             <input
-              defaultValue={emp.name}
-              onBlur={e => e.target.value !== emp.name && updateEmployee(emp.id, { name: e.target.value })}
-              className="flex-1 min-w-0 px-2 py-1 rounded-md border border-transparent hover:border-border focus:border-primary bg-transparent focus:outline-none"
+              readOnly
+              value={inviteLink}
+              onFocus={e => e.currentTarget.select()}
+              className="flex-1 min-w-0 text-xs px-2 py-1 rounded-md border border-border bg-surface"
             />
-            <select
-              value={emp.position}
-              onChange={e => updateEmployee(emp.id, { position: e.target.value as Position })}
-              className="text-xs rounded-md border border-border bg-surface px-2 py-1"
+            <GhostButton
+              onClick={() => { navigator.clipboard?.writeText(inviteLink); toast("Link copied", "success"); }}
             >
-              {POSITIONS.map(p => <option key={p} value={p}>{p}</option>)}
-            </select>
-            <input
-              type="text"
-              defaultValue={emp.password}
-              onBlur={e => e.target.value !== emp.password && updateEmployee(emp.id, { password: e.target.value })}
-              className="w-32 text-xs px-2 py-1 rounded-md border border-border bg-surface tabular-nums"
-              title="Password"
-            />
-            <GhostButton onClick={() => { removeEmployee(emp.id); toast(`Removed ${emp.name}`, "success"); }} title="Remove">
-              <Trash2 className="h-3.5 w-3.5" />
+              <Copy className="h-3.5 w-3.5" /> Copy
             </GhostButton>
+          </div>
+          <p className="text-[11px] text-muted-foreground mt-1">
+            Share this link with the invitee. It lets them set their password and sign in.
+          </p>
+        </div>
+      )}
+
+      <ul className="divide-y divide-border -mx-5">
+        {loading && <li className="px-5 py-3 text-sm text-muted-foreground">Loading…</li>}
+        {!loading && rows.length === 0 && (
+          <li className="px-5 py-3 text-sm text-muted-foreground">No users yet.</li>
+        )}
+        {rows.map(r => (
+          <li key={r.id} className="px-5 py-2 flex items-center gap-3 text-sm">
+            <Avatar name={r.fullName ?? r.email ?? "?"} size={26} />
+            <div className="flex-1 min-w-0">
+              <div className="font-medium truncate">
+                {r.fullName ?? "—"}
+                {r.role === "admin" && (
+                  <span className="ml-2 text-[10px] uppercase tracking-wide text-primary">Admin</span>
+                )}
+              </div>
+              <div className="text-xs text-muted-foreground truncate">
+                {r.email ?? "—"}{r.position ? ` · ${r.position}` : ""}
+              </div>
+            </div>
+            <StatusPill value={r.status} />
+            {r.id !== user?.id && (
+              <GhostButton onClick={() => toggleStatus(r)}>
+                {r.status === "disabled" ? "Enable" : "Disable"}
+              </GhostButton>
+            )}
           </li>
         ))}
       </ul>

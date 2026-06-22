@@ -34,6 +34,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      profiles: {
+        Row: {
+          created_at: string
+          email: string | null
+          full_name: string | null
+          id: string
+          position: string | null
+          role: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id: string
+          position?: string | null
+          role?: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          position?: string | null
+          role?: string
+          status?: string
+        }
+        Relationships: []
+      }
       academy_career_events: {
         Row: {
           created_at: string
