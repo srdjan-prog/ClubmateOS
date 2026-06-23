@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { PageHeader, SectionCard } from "@/components/shared/Primitives";
 import { Play, BookOpen, Clock, CheckCircle2 } from "lucide-react";
+import { useTableRaw } from "@/lib/db";
 
 export const Route = createFileRoute("/learning")({
   head: () => ({ meta: [{ title: "Learning platform — FC Bayern OS" }, { name: "description", content: "Player and staff learning modules: communication, mental performance, nutrition and more." }] }),
@@ -10,18 +11,10 @@ export const Route = createFileRoute("/learning")({
 
 type Module = { id: string; track: string; title: string; speaker: string; duration: string; progress: number; thumb: string };
 
-const modules: Module[] = [
-  { id: "l1", track: "Kommunikation", title: "Die Bedeutung von Kommunikation im Teamsport: American Football bis Fußball", speaker: "Dr. K. Müller", duration: "32 min", progress: 60, thumb: "from-indigo-500/30 to-purple-500/30" },
-  { id: "l2", track: "Mentaltraining", title: "Matthew Walker: Schlaf ist Ihre Superkraft", speaker: "TEDx", duration: "19 min", progress: 100, thumb: "from-amber-500/30 to-rose-500/30" },
-  { id: "l3", track: "Ernährung", title: "Carb periodisation for in-season players", speaker: "Nutrition staff", duration: "24 min", progress: 0, thumb: "from-emerald-500/30 to-teal-500/30" },
-  { id: "l4", track: "Taktik", title: "High-press triggers: video breakdown", speaker: "Rui Carvalho", duration: "41 min", progress: 25, thumb: "from-sky-500/30 to-blue-500/30" },
-  { id: "l5", track: "Regeneration", title: "Sleep, light & travel — long-haul recovery", speaker: "Ana Silva", duration: "16 min", progress: 0, thumb: "from-violet-500/30 to-fuchsia-500/30" },
-  { id: "l6", track: "Karriere", title: "Financial literacy for professional athletes", speaker: "Carlos Mendes", duration: "28 min", progress: 50, thumb: "from-orange-500/30 to-red-500/30" },
-];
-
 const tracks = ["Alle", "Kommunikation", "Mentaltraining", "Ernährung", "Taktik", "Regeneration", "Karriere"] as const;
 
 function LearningPage() {
+  const modules = useTableRaw<Module>("learning_modules");
   const [t, setT] = useState<typeof tracks[number]>("Alle");
   const list = modules.filter(m => t === "Alle" || m.track === t);
   return (

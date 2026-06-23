@@ -3,7 +3,6 @@ import { Link } from "@tanstack/react-router";
 import { SectionCard } from "@/components/shared/Primitives";
 import { StatusPill } from "@/components/shared/StatusPill";
 import { useStore } from "@/lib/store";
-import { regWindows } from "@/lib/demo-data";
 import {
   Plane, Hotel, Shirt, Bus, MapPin, TrendingUp, Award, Activity,
   ArrowLeftRight, Users as UsersIcon,
@@ -399,10 +398,10 @@ export function TrainingLoadTrends() {
 // ---------------- 7. Transfer window countdown + funnel ----------------
 
 export function TransferFunnel() {
-  const { deals } = useStore();
+  const { deals, regWindows } = useStore();
 
   const activeWindow = regWindows.find(w => new Date(w.closes) > new Date()) ?? regWindows[regWindows.length - 1];
-  const daysLeft = Math.max(0, Math.round((new Date(activeWindow.closes).getTime() - Date.now()) / 864e5));
+  const daysLeft = Math.max(0, Math.round((new Date(activeWindow?.closes).getTime() - Date.now()) / 864e5));
 
   const stages: { key: string; label: string }[] = [
     { key: "shortlisted", label: "Shortlist" },
@@ -425,7 +424,7 @@ export function TransferFunnel() {
   return (
     <SectionCard
       title="Transfer window"
-      description={activeWindow.name}
+      description={activeWindow?.name}
       actions={
         <span className={`text-xs font-semibold tabular-nums ${daysLeft <= 14 ? "text-rose-600" : "text-muted-foreground"}`}>
           {daysLeft}d left
@@ -443,7 +442,7 @@ export function TransferFunnel() {
         </div>
         <div className="rounded-md border border-border p-2">
           <div className="text-[10px] uppercase tracking-wide text-muted-foreground">Closes</div>
-          <div className="text-lg font-semibold tabular-nums">{new Date(activeWindow.closes).toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}</div>
+          <div className="text-lg font-semibold tabular-nums">{activeWindow ? new Date(activeWindow.closes).toLocaleDateString("en-GB", { day: "2-digit", month: "short" }) : "—"}</div>
         </div>
       </div>
 

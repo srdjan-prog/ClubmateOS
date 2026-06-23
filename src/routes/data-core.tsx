@@ -5,9 +5,11 @@ import {
   DataHealthScore, ImportStepper, KpiTile,
 } from "@/components/shared/Governance";
 import {
-  entityCatalog, qualityRules, qualityIssues, customFields,
   onboardingChecklist, savedSearches, dataHealthScore,
 } from "@/lib/club-data";
+import {
+  useEntityCatalog, useQualityRules, useQualityIssues, useCustomFields,
+} from "@/lib/club-data-db";
 import { cn } from "@/lib/utils";
 import { CheckCircle2, Circle, Database, Sparkles, Search, FileWarning } from "lucide-react";
 
@@ -33,6 +35,10 @@ const issueStatusTone: Record<string, string> = {
 };
 
 function DataCorePage() {
+  const entityCatalog = useEntityCatalog();
+  const qualityRules = useQualityRules();
+  const qualityIssues = useQualityIssues();
+  const customFields = useCustomFields();
   const [tab, setTab] = useState<"overview" | "entities" | "quality" | "fields" | "import" | "search">("overview");
   const health = dataHealthScore();
   const openIssues = qualityIssues.filter(i => i.status === "open");

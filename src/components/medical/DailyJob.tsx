@@ -5,7 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { players } from "@/lib/demo-data";
+import { useStore } from "@/lib/store";
+import type { Player } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Mic, MicOff, Send, Filter, Calendar as CalendarIcon, Pencil, Check, X } from "lucide-react";
 
@@ -60,18 +61,18 @@ type Entry = {
 
 const STORAGE_KEY = "fcb-medical-daily-job";
 
-function loadEntries(): Entry[] {
-  if (typeof window === "undefined") return seedEntries();
+function loadEntries(players: Player[]): Entry[] {
+  if (typeof window === "undefined") return seedEntries(players);
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return seedEntries();
+    if (!raw) return seedEntries(players);
     return JSON.parse(raw) as Entry[];
   } catch {
-    return seedEntries();
+    return seedEntries(players);
   }
 }
 
-function seedEntries(): Entry[] {
+function seedEntries(players: Player[]): Entry[] {
   const today = new Date();
   const earlier = new Date(today.getTime() - 1000 * 60 * 60 * 3).toISOString();
   const yesterday = new Date(today.getTime() - 1000 * 60 * 60 * 20).toISOString();
@@ -109,7 +110,8 @@ function saveEntries(entries: Entry[]) {
 const CURRENT_USER_KEY = "fcb-medical-daily-job-user";
 
 export function DailyJob() {
-  const [entries, setEntries] = useState<Entry[]>(() => loadEntries());
+  const { players } = useStore();
+  const [entries, setEntries] = useState<Entry[]>(() => loadEntries(players));
   const [authorId, setAuthorId] = useState<string>(() => {
     if (typeof window === "undefined") return STAFF[0].id;
     return window.localStorage.getItem(CURRENT_USER_KEY) ?? STAFF[0].id;
@@ -428,6 +430,7 @@ const BUCKET_META: Record<Bucket, { label: string; dot: string; text: string; gl
 };
 
 function DayProjection({ entries, dayOffset }: { entries: Entry[]; dayOffset: number }) {
+  const { players } = useStore();
   const [mounted, setMounted] = useState(false);
   useEffect(() => { setMounted(true); }, []);
   const [showDetails, setShowDetails] = useState(false);

@@ -12,11 +12,13 @@ import {
 } from "lucide-react";
 import { PageHeader, SectionCard, MetricCard } from "@/components/shared/Primitives";
 import {
-  dimensions, benchmarkColors, clubScoreColor,
+  benchmarkColors, clubScoreColor,
   weightedOverallScore, scoreTone,
   kpiVerdict, dimensionRiskCount, totalRiskCount, rankedRiskKpis,
 } from "@/lib/cockpit-data";
+import { useDimensions } from "@/lib/cockpit-data-db";
 import { getAllClubScores, computedOverallScore } from "@/lib/club-score";
+import { MondayBriefingBar } from "@/components/cockpit/MondayBriefing";
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   Wallet, ArrowLeftRight, Trophy, Users, GraduationCap, TrendingUp,
@@ -35,6 +37,7 @@ export const Route = createFileRoute("/cockpit/")({
 });
 
 function CockpitOverview() {
+  const dimensions = useDimensions();
   const [riskOnly, setRiskOnly] = useState(false);
 
   // Live aggregator: Score pro Dimension aus der KPI-Engine (statt statischem clubScore).
@@ -42,7 +45,7 @@ function CockpitOverview() {
     const map = new Map<string, number>();
     for (const s of getAllClubScores(dimensions)) map.set(s.id, s.score);
     return map;
-  }, []);
+  }, [dimensions]);
   const scoreOf = (id: string, fallback: number) => liveScores.get(id) ?? fallback;
 
   const radarData = dimensions.map(d => ({
@@ -61,7 +64,7 @@ function CockpitOverview() {
 
   const filteredDimensions = useMemo(
     () => riskOnly ? dimensions.filter(d => dimensionRiskCount(d) > 0) : dimensions,
-    [riskOnly],
+    [riskOnly, dimensions],
   );
 
   return (
@@ -70,6 +73,9 @@ function CockpitOverview() {
         title="Cockpit"
         description="C-Level Performance-Cockpit: 20 strategische Dimensionen, gewichtet aggregiert, im Vergleich mit Top-5-Europa-Ligen."
       />
+
+      <MondayBriefingBar />
+
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <MetricCard label="Club Overall Score" value={`${clubOverall} / 100`} hint={clubOverall >= topOverall ? "Über Top-Europa" : "Unter Top-Europa"} />

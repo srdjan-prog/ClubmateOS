@@ -1,5 +1,5 @@
 import { useMemo, useState, useEffect } from "react";
-import { contracts, players } from "@/lib/demo-data";
+import { useStore } from "@/lib/store";
 import {
   useAllContractDetails,
   emptyContractDetails,
@@ -125,16 +125,17 @@ function allPositionDefs(state: SimState): PositionDef[] {
 }
 
 export function TransferSimulator() {
+  const { contracts, players } = useStore();
   const all = useAllContractDetails();
   const playerContracts = useMemo(
     () => contracts.filter((c) => c.personType === "player"),
-    [],
+    [contracts],
   );
   const positionByPersonId = useMemo(() => {
     const m: Record<string, string> = {};
     for (const p of players) m[p.id] = p.position;
     return m;
-  }, []);
+  }, [players]);
 
   const [state, setState] = useState<SimState>(() => loadState());
   const [dragOverZone, setDragOverZone] = useState<string | null>(null);

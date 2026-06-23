@@ -1,4 +1,4 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -7,14 +7,15 @@ import {
   GraduationCap, Settings2, Wallet, FolderLock, ShieldCheck, FileBarChart, Settings,
   Bell, Plus, Command, NotebookPen, Handshake, Workflow, Inbox, Crown, Database,
   ChevronDown, Sun, Moon, ClipboardList, BookOpen, Coins, Newspaper, Cake, Heart,
-  Shirt, TrendingUp,
+  Shirt, TrendingUp, LogOut,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/shared/Primitives";
-import { Toaster, Dialog, Field, TextInput, PrimaryButton, GhostButton, toast } from "@/components/shared/Dialog";
+import { toast } from "@/components/shared/Dialog";
 import { useStore } from "@/lib/store";
-import { useEmployees, POSITIONS, type Position } from "@/lib/employees-context";
+import { useAuth } from "@/lib/auth-context";
 import { useTheme } from "@/lib/theme-context";
+import { BriefingStatusPill } from "@/components/layout/BriefingStatusPill";
 
 type NavItem = { to: string; label: string; icon: React.ComponentType<{ className?: string }> };
 type NavGroup = { section: string; icon: React.ComponentType<{ className?: string }>; items: NavItem[] };
@@ -28,6 +29,7 @@ const navSections: NavGroup[] = [
   ]},
   { section: "Cockpit", icon: BarChart3, items: [
     { to: "/cockpit", label: "Cockpit Overview", icon: LayoutDashboard },
+    { to: "/briefing-triggers", label: "Briefing-Trigger (Ampel-Regeln)", icon: Bell },
     { to: "/cockpit/financial-health", label: "Finanzielle Gesundheit", icon: Wallet },
     { to: "/cockpit/transfer-efficiency", label: "Transfer-Effizienz", icon: ArrowLeftRight },
     { to: "/cockpit/sporting-performance", label: "Sportliche Performance", icon: Trophy },
@@ -212,8 +214,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <Toaster />
-
       <header className="h-14 border-b border-border bg-surface flex items-center gap-3 px-6 sticky top-0 z-40">
         <Link to="/" className="flex items-center gap-2 mr-2">
           <div className="h-7 w-7 rounded-md bg-primary text-primary-foreground flex items-center justify-center font-semibold text-xs">CO</div>
@@ -227,6 +227,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             className="w-full pl-8 pr-3 py-1.5 text-sm rounded-md border border-border bg-surface-muted/50 focus:outline-none focus:ring-2 focus:ring-ring/40 focus:bg-surface"
           />
         </div>
+
+        <BriefingStatusPill />
 
         <button className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition">
           <Plus className="h-3.5 w-3.5" /> Quick create
@@ -265,7 +267,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           )}
         </div>
 
-        <ViewSwitcher />
+        <UserMenu />
       </header>
 
       <nav className="h-11 border-b border-border bg-surface/80 backdrop-blur flex items-center gap-1 px-6 sticky top-14 z-30 overflow-x-auto">
@@ -284,140 +286,69 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-function ViewSwitcher() {
-  const { employees, active, login, logout } = useEmployees();
+function UserMenu() {
+  const { profile, user, signOut } = useAuth();
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
-  const [expanded, setExpanded] = useState<Position | null>(null);
-  const [loginFor, setLoginFor] = useState<{ id: string; name: string; position: Position } | null>(null);
-  const [pw, setPw] = useState("");
-  const btnRef = useRef<HTMLButtonElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
+  const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
-    function update() {
-      const r = btnRef.current?.getBoundingClientRect();
-      if (r) setPos({ left: r.right - 256, top: r.bottom + 4 });
-    }
-    update();
     function onDoc(e: MouseEvent) {
-      if (!btnRef.current?.contains(e.target as Node) && !menuRef.current?.contains(e.target as Node)) setOpen(false);
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
     }
     document.addEventListener("mousedown", onDoc);
-    window.addEventListener("resize", update);
-    window.addEventListener("scroll", update, true);
-    return () => {
-      document.removeEventListener("mousedown", onDoc);
-      window.removeEventListener("resize", update);
-      window.removeEventListener("scroll", update, true);
-    };
+    return () => document.removeEventListener("mousedown", onDoc);
   }, [open]);
 
-  function submitLogin() {
-    if (!loginFor) return;
-    if (login(loginFor.id, pw)) {
-      toast(`Signed in as ${loginFor.name}`, "success");
-      setLoginFor(null);
-      setPw("");
-      setOpen(false);
-      setExpanded(null);
-    } else {
-      toast("Incorrect password", "danger");
-    }
+  const name = profile?.fullName ?? user?.email ?? "Account";
+  const position = profile?.position ?? "";
+
+  async function handleSignOut() {
+    setOpen(false);
+    await signOut();
+    toast("Signed out", "success");
+    navigate({ to: "/login" });
   }
 
   return (
-    <div className="flex items-center gap-2 pl-2 border-l border-border">
+    <div ref={ref} className="relative flex items-center pl-2 border-l border-border">
       <button
-        ref={btnRef}
         onClick={() => setOpen(v => !v)}
         className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium border border-border bg-surface hover:bg-accent"
-        title="Switch view"
+        title="Account"
       >
-        <Avatar name={active?.name ?? "All Views"} size={22} />
+        <Avatar name={name} size={22} />
         <span className="leading-tight text-left">
-          <span className="block font-medium text-foreground">{active?.name ?? "All views"}</span>
-          <span className="block text-[10px] text-muted-foreground">{active?.position ?? "Select role"}</span>
+          <span className="block font-medium text-foreground">{name}</span>
+          {position && <span className="block text-[10px] text-muted-foreground">{position}</span>}
         </span>
         <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", open && "rotate-180")} />
       </button>
 
-      {open && pos && typeof document !== "undefined" && createPortal(
-        <div
-          ref={menuRef}
-          style={{ position: "fixed", left: pos.left, top: pos.top, zIndex: 9999 }}
-          className="w-64 max-h-[70vh] overflow-y-auto rounded-lg border border-border bg-popover text-popover-foreground shadow-elevated"
-        >
-          <div className="px-3 py-2 border-b border-border text-[10px] uppercase tracking-wider text-muted-foreground font-medium flex items-center justify-between">
-            <span>All views</span>
-            {active && (
-              <button onClick={() => { logout(); setOpen(false); toast("Signed out", "success"); }} className="text-[10px] text-primary hover:underline normal-case">Sign out</button>
-            )}
+      {open && (
+        <div className="absolute right-0 top-11 w-60 rounded-lg border border-border bg-popover text-popover-foreground shadow-elevated z-40 overflow-hidden">
+          <div className="px-3 py-2.5 border-b border-border">
+            <div className="text-sm font-medium truncate">{name}</div>
+            {user?.email && <div className="text-[11px] text-muted-foreground truncate">{user.email}</div>}
           </div>
-          <ul className="py-1">
-            {POSITIONS.map(p => {
-              const inRole = employees.filter(e => e.position === p);
-              const isOpen = expanded === p;
-              return (
-                <li key={p}>
-                  <button
-                    onClick={() => setExpanded(isOpen ? null : p)}
-                    className="w-full flex items-center justify-between gap-2 px-3 py-1.5 text-xs hover:bg-accent/60"
-                  >
-                    <span className="font-medium">{p}</span>
-                    <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", isOpen && "rotate-180")} />
-                  </button>
-                  {isOpen && (
-                    <ul className="bg-surface-muted/40">
-                      {inRole.length === 0 && (
-                        <li className="px-6 py-1.5 text-[11px] text-muted-foreground italic">No employees — add in Settings</li>
-                      )}
-                      {inRole.map(emp => (
-                        <li key={emp.id}>
-                          <button
-                            onClick={() => { setLoginFor({ id: emp.id, name: emp.name, position: emp.position }); setPw(""); }}
-                            className="w-full text-left px-6 py-1.5 text-xs hover:bg-accent/60 flex items-center gap-2"
-                          >
-                            <Avatar name={emp.name} size={18} />
-                            <span>{emp.name}</span>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </div>,
-        document.body
+          <div className="p-1">
+            <Link
+              to="/settings"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs hover:bg-accent/60"
+            >
+              <Settings className="h-3.5 w-3.5" /> Settings
+            </Link>
+            <button
+              onClick={handleSignOut}
+              className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs hover:bg-accent/60 text-left text-destructive"
+            >
+              <LogOut className="h-3.5 w-3.5" /> Sign out
+            </button>
+          </div>
+        </div>
       )}
-
-      <Dialog
-        open={!!loginFor}
-        onClose={() => { setLoginFor(null); setPw(""); }}
-        title={`Sign in as ${loginFor?.name ?? ""}`}
-        description={loginFor?.position}
-        size="sm"
-        footer={
-          <>
-            <GhostButton onClick={() => { setLoginFor(null); setPw(""); }}>Cancel</GhostButton>
-            <PrimaryButton onClick={submitLogin}>Sign in</PrimaryButton>
-          </>
-        }
-      >
-        <Field label="Password" required>
-          <TextInput
-            type="password"
-            autoFocus
-            value={pw}
-            onChange={e => setPw(e.target.value)}
-            onKeyDown={e => { if (e.key === "Enter") submitLogin(); }}
-            placeholder="Enter password"
-          />
-        </Field>
-      </Dialog>
     </div>
   );
 }

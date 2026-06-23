@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { PageHeader, SectionCard, AlertBanner } from "@/components/shared/Primitives";
-import { players, medical } from "@/lib/demo-data";
+import { useStore } from "@/lib/store";
+import type { Player, MedicalRecord } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Plus } from "lucide-react";
 
@@ -18,7 +19,7 @@ function rand(seed: string) { return (h(seed) % 1000) / 1000; }
 
 type Bucket = "full" | "partial" | "individual" | "rehab" | "treatment" | "absent";
 
-function bucketFor(playerId: string, date: string): Bucket {
+function bucketFor(playerId: string, date: string, medical: MedicalRecord[]): Bucket {
   const med = medical.find(m => m.playerId === playerId);
   const r = rand(`${playerId}-${date}`);
   if (med?.status === "rehab") return "rehab";
@@ -42,7 +43,7 @@ const meta: Record<Bucket, { label: string; ring: string; chip: string; dot: str
 
 const ROW_COUNT = 9;
 
-function PlayerCard({ p, b }: { p: typeof players[number]; b: Bucket }) {
+function PlayerCard({ p, b }: { p: Player; b: Bucket }) {
   const m = meta[b];
   return (
     <div className={cn("flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-full bg-surface-muted/60 border border-border ring-1", m.ring)}>
@@ -61,13 +62,14 @@ function PlayerCard({ p, b }: { p: typeof players[number]; b: Bucket }) {
 }
 
 function TrainingSquadPage() {
+  const { players, medical } = useStore();
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [team, setTeam] = useState("all");
-  const teams = useMemo(() => Array.from(new Set(players.map(p => p.teamId))), []);
+  const teams = useMemo(() => Array.from(new Set(players.map(p => p.teamId))), [players]);
 
-  const visible = useMemo(() => team === "all" ? players : players.filter(p => p.teamId === team), [team]);
+  const visible = useMemo(() => team === "all" ? players : players.filter(p => p.teamId === team), [team, players]);
 
-  const annotated = useMemo(() => visible.map(p => ({ p, b: bucketFor(p.id, date) })), [visible, date]);
+  const annotated = useMemo(() => visible.map(p => ({ p, b: bucketFor(p.id, date, medical) })), [visible, date, medical]);
 
   // Group field-eligible (full / partial) by jersey rows 1..ROW_COUNT
   const field = annotated.filter(x => x.b === "full" || x.b === "partial");
@@ -143,7 +145,8 @@ function TrainingSquadPage() {
   );
 }
 
-function SidePanel({ title, list }: { title: string; list: { p: typeof players[number]; b: Bucket }[] }) {
+function SidePanel({ title, list }: { title: string; list: { p: Player; b: Bucket }[] }) {
+  const { medical } = useStore();
   return (
     <SectionCard title={title}>
       {list.length === 0 ? (

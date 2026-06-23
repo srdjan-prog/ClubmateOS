@@ -11,10 +11,7 @@ import { OverviewTopRow } from "@/components/dashboard/OverviewTop";
 import { SportsDirectorTasks } from "@/components/dashboard/SportsDirectorTasks";
 import { MediaHeadlines } from "@/components/dashboard/MediaHeadlines";
 import { BundesligaLiveResults } from "@/components/dashboard/BundesligaLiveResults";
-import {
-  players, trainings, deals, activity, compliance,
-  medical, teams,
-} from "@/lib/demo-data";
+import { useStore } from "@/lib/store";
 import { useRole, ROLE_WIDGETS } from "@/lib/role-context";
 import { Plus, Cake } from "lucide-react";
 
@@ -24,6 +21,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Dashboard() {
+  const { players, trainings, deals, activity, compliance, medical, teams } = useStore();
   const { role } = useRole();
   const visible = new Set(ROLE_WIDGETS[role]);
   const show = (k: string) => visible.has(k);
@@ -35,7 +33,7 @@ function Dashboard() {
     <>
       <PageHeader
         eyebrow={role === "All" ? "Today" : `${role} · Today`}
-        title="Good morning ☀️. Here's what needs attention."
+        title="Good morning. Here's what needs attention."
         description="FC Bayern OS helps organize records and workflows. It does not provide legal, medical, financial, or regulatory advice."
         actions={
           <button className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90">

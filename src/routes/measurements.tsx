@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { PageHeader, SectionCard, MetricCard, AlertBanner } from "@/components/shared/Primitives";
-import { players } from "@/lib/demo-data";
+import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { Download, ChevronDown } from "lucide-react";
 
@@ -39,16 +39,17 @@ function valueFor(playerId: string, sessionIdx: number, metric: Metric): number 
 }
 
 function MeasurementsPage() {
+  const { players } = useStore();
   const [team, setTeam] = useState("all");
   const [session, setSession] = useState<number>(2);
   const [compare, setCompare] = useState<number>(0);
   const [sortKey, setSortKey] = useState<string>("lastName");
-  const teams = useMemo(() => Array.from(new Set(players.map(p => p.teamId))), []);
+  const teams = useMemo(() => Array.from(new Set(players.map(p => p.teamId))), [players]);
   const visible = useMemo(() => {
     const list = (team === "all" ? players : players.filter(p => p.teamId === team)).slice(0, 26);
     if (sortKey === "lastName") return [...list].sort((a, b) => a.lastName.localeCompare(b.lastName));
     return [...list].sort((a, b) => valueFor(b.id, session, METRICS.find(m => m.key === sortKey)!) - valueFor(a.id, session, METRICS.find(m => m.key === sortKey)!));
-  }, [team, session, sortKey]);
+  }, [players, team, session, sortKey]);
 
   const squadAvg = (m: Metric) =>
     visible.reduce((s, p) => s + valueFor(p.id, session, m), 0) / Math.max(visible.length, 1);

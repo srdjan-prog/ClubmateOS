@@ -1,4 +1,5 @@
-import { players, contracts } from "@/lib/demo-data";
+import { useStore } from "@/lib/store";
+import { useTableRaw } from "@/lib/db";
 import { cn } from "@/lib/utils";
 import { useEffect, useState, type ReactNode } from "react";
 import { Scale, HeartPulse, Dumbbell, TrendingUp, TrendingDown, Activity, Zap, Radio } from "lucide-react";
@@ -86,6 +87,7 @@ export function GlowKpi({
 /* -------------------------------------------------------------------------- */
 
 export function SquadStatusBoard() {
+  const { players } = useStore();
   const firstTeam = players.filter(p => p.teamId === "t-1");
   const ampelByPlayer = useAmpelByPlayer();
   // Mirror Medical Meeting ampel: green=Voll, yellow=Teil, orange=Kraft/Rehab, red=Out.
@@ -342,6 +344,7 @@ export function CashRunwayHero() {
 /* -------------------------------------------------------------------------- */
 
 export function SalaryMassBreakdown() {
+  const { contracts } = useStore();
   const u = 38, o = 30, x = 22; // under / on / over (%)
   const top = contracts
     .filter(c => c.baseCompensation)
@@ -404,13 +407,7 @@ export function SalaryMassBreakdown() {
 /* -------------------------------------------------------------------------- */
 
 export function AcademyPipeline() {
-  const stages = [
-    { label: "Discovery",   count: 42, value: 0,         w: 100 },
-    { label: "Development", count: 23, value: 130_000,   w: 78  },
-    { label: "Decision",    count: 13, value: 350_000,   w: 58  },
-    { label: "First Team",  count: 5,  value: 1_500_000, w: 42  },
-    { label: "Sale",        count: 2,  value: 1_300_000, w: 26  },
-  ];
+  const stages = useTableRaw<{ label: string; count: number; value: number; w: number }>("academy_pipeline_stages");
   const ytd = stages.reduce((a, s) => a + s.value, 0);
 
   return (
@@ -521,13 +518,7 @@ export function CKBiomarkerChart() {
 /* -------------------------------------------------------------------------- */
 
 export function RevenueStreams() {
-  const streams = [
-    { label: "Sponsoring",   value: 28, current: 12.0, target: 15, color: "var(--neon-yellow)" },
-    { label: "Ticketing",    value: 22, current: 12.0, target: 15, color: "oklch(0.55 0.06 240)" },
-    { label: "Broadcasting", value: 22, current: 1.7,  target: 15, color: "oklch(0.55 0.10 200)" },
-    { label: "Academy Sales",value: 18, current: 18.0, target: 10, color: "oklch(0.55 0.10 160)" },
-    { label: "Merch",        value: 10, current: 2.4,  target: 5,  color: "oklch(0.50 0.08 130)" },
-  ];
+  const streams = useTableRaw<{ label: string; value: number; current: number; target: number; color: string }>("revenue_streams");
   const total = streams.reduce((a, s) => a + s.value, 0);
   let cum = 0;
   const arcs = streams.map(s => {

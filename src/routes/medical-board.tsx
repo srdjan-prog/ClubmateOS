@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { PageHeader, SectionCard, MetricCard, AlertBanner } from "@/components/shared/Primitives";
-import { players, medical } from "@/lib/demo-data";
+import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -25,6 +25,7 @@ const STATUS_LABELS: Record<AmpelStatus, string> = {
 };
 
 function MedicalBoardPage() {
+  const { players, medical } = useStore();
   const [weekOffset, setWeekOffset] = useState(0);
   const [teamFilter, setTeamFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<AmpelStatus | "all">("all");
@@ -40,12 +41,12 @@ function MedicalBoardPage() {
     });
   }, [weekOffset]);
 
-  const teams = useMemo(() => Array.from(new Set(players.map(p => p.teamId))), []);
+  const teams = useMemo(() => Array.from(new Set(players.map(p => p.teamId))), [players]);
   const visiblePlayers = useMemo(() => {
     let list = players;
     if (teamFilter !== "all") list = list.filter(p => p.teamId === teamFilter);
     return list.slice(0, 28);
-  }, [teamFilter]);
+  }, [players, teamFilter]);
 
   const todayIso = dayKey(new Date());
   const todayKpi = useMemo(() => {

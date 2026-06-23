@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader, SectionCard, MetricCard } from "@/components/shared/Primitives";
 import { StatusPill } from "@/components/shared/StatusPill";
-import { targets, scoutingReports } from "@/lib/demo-data";
+import { useStore } from "@/lib/store";
 import { ShadowTeams } from "@/components/scouting/ShadowTeams";
 
 export const Route = createFileRoute("/scouting")({
@@ -10,6 +10,7 @@ export const Route = createFileRoute("/scouting")({
 });
 
 function ScoutingPage() {
+  const { targets, scoutingReports } = useStore();
   return (
     <>
       <PageHeader

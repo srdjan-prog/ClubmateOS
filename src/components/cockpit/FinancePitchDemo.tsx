@@ -3,18 +3,12 @@ import {
   ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
 } from "recharts";
 import { ShieldCheck, TrendingUp, Wallet, AlertTriangle, Eye, FileCheck } from "lucide-react";
+import { useTableRaw } from "@/lib/db";
 
-// Statische Demo-Daten — bewusst KEIN Supabase-Call, damit der Pitch immer "funktioniert"
-const DEMO_MONTHS = [
-  { month: "2025-01", Umsatz: 68, Personal: 41, EBITDA: 12, Cash: 95 },
-  { month: "2025-02", Umsatz: 71, Personal: 41, EBITDA: 14, Cash: 102 },
-  { month: "2025-03", Umsatz: 64, Personal: 42, EBITDA: 8,  Cash: 99 },
-  { month: "2025-04", Umsatz: 73, Personal: 42, EBITDA: 16, Cash: 108 },
-  { month: "2025-05", Umsatz: 69, Personal: 43, EBITDA: 11, Cash: 113 },
-  { month: "2025-06", Umsatz: 82, Personal: 43, EBITDA: 22, Cash: 128 },
-];
+type FinanceMonth = { month: string; Umsatz: number; Personal: number; EBITDA: number; Cash: number };
 
 export function FinancePitchDemo() {
+  const DEMO_MONTHS = useTableRaw<FinanceMonth>("finance_pitch_months");
   return (
     <SectionCard
       title="Pitch-Demo — was der Owner hier sieht"

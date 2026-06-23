@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { PageHeader, SectionCard, MetricCard } from "@/components/shared/Primitives";
 import { cn } from "@/lib/utils";
 import { FileText, Mic, Video, GraduationCap, BookOpen, Lightbulb, MessageSquare, Newspaper, Presentation, FlaskConical, Search } from "lucide-react";
+import { useTableRaw } from "@/lib/db";
 
 export const Route = createFileRoute("/library")({
   head: () => ({ meta: [
@@ -50,21 +51,8 @@ interface Resource {
   tags: string[];
 }
 
-const resources: Resource[] = [
-  { id: "r-1", title: "Periodization for tournament football", type: "Article", discipline: "Fitness & Sport Science", author: "Dr. M. Weber", date: "2026-03-12", summary: "Weekly micro-cycle architecture for clubs with European and domestic load.", tags: ["periodization", "load"] },
-  { id: "r-2", title: "Talent ID frameworks in U13–U15", type: "Scientific Study", discipline: "Talent Identification & Evaluation", author: "ASPIRE Academy", date: "2026-02-04", summary: "Longitudinal RAE study across 4 federations, key predictors and biases.", tags: ["talent", "RAE"] },
-  { id: "r-3", title: "Sleep, jet lag and away matches", type: "Podcast", discipline: "Medicine & Health", author: "FC Bayern OS Performance Pod", duration: "42 min", date: "2026-03-01", summary: "Conversation with chronobiology lead on travel routines for back-to-back fixtures.", tags: ["sleep", "travel"] },
-  { id: "r-4", title: "Pressing triggers from a 4-3-3 mid-block", type: "Video", discipline: "Game Analysis & Innovation", author: "Analytics dept.", duration: "8 min", date: "2026-02-22", summary: "Annotated clip reel with 6 trigger types and team responses.", tags: ["press", "tactics"] },
-  { id: "r-5", title: "Dealing with deselection conversations", type: "Lecture", discipline: "Psychology & Human Performance", author: "Dr. L. Costa", duration: "55 min", date: "2026-01-18", summary: "Frameworks, scripts, and follow-up cadence for academy staff.", tags: ["psychology", "academy"] },
-  { id: "r-6", title: "School-elite coordination playbook", type: "Article", discipline: "Dual Career, Pedagogy & Social", author: "Dual-career lead", date: "2025-11-30", summary: "Term-by-term coordination with partner schools, including exam windows.", tags: ["dual-career"] },
-  { id: "r-7", title: "RTP criteria — ACL", type: "Continuing Education", discipline: "Medicine & Health", author: "Dr. A. Silva", date: "2026-02-10", summary: "Decision matrix and benchmark battery for ACL return to play.", tags: ["RTP", "ACL"] },
-  { id: "r-8", title: "How peer clubs run their data warehouse", type: "Benchmarking", discipline: "Game Analysis & Innovation", author: "Insights team", date: "2026-03-19", summary: "Reference architectures from 6 European clubs, with cost ranges.", tags: ["data", "benchmark"] },
-  { id: "r-9", title: "Daily impulse: 3 cues for press triggers", type: "Impulse", discipline: "Coaching & Talent Development", author: "Head of Methodology", date: "2026-03-25", summary: "One-page coach cue card for the upcoming micro-cycle.", tags: ["impulse"] },
-  { id: "r-10", title: "Interview: integrating biomechanics into rehab", type: "Interview", discipline: "Medicine & Health", author: "FC Bayern OS Mag", duration: "12 min", date: "2026-03-08", summary: "Conversation with the new biomechanics lead about lab-to-pitch flow.", tags: ["biomech", "rehab"] },
-  { id: "r-11", title: "Campus session: GPS metrics 101", type: "Campus", discipline: "Fitness & Sport Science", author: "FC Bayern OS Campus", duration: "1h 20", date: "2026-02-14", summary: "On-boarding for coaches and analysts. Includes worksheets.", tags: ["gps", "onboarding"] },
-];
-
 function LibraryPage() {
+  const resources = useTableRaw<Resource>("library_resources");
   const [discipline, setDiscipline] = useState<Discipline | "All">("All");
   const [type, setType] = useState<ContentType | "All">("All");
   const [q, setQ] = useState("");
@@ -73,7 +61,7 @@ function LibraryPage() {
     (discipline === "All" || r.discipline === discipline) &&
     (type === "All" || r.type === type) &&
     (q === "" || r.title.toLowerCase().includes(q.toLowerCase()) || r.tags.some(t => t.includes(q.toLowerCase())))
-  ), [discipline, type, q]);
+  ), [resources, discipline, type, q]);
 
   const typeIcon = (t: ContentType) => contentTypes.find(c => c.key === t)?.icon ?? FileText;
 

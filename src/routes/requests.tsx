@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { PageHeader, SectionCard, MetricCard } from "@/components/shared/Primitives";
-import { internalRequests } from "@/lib/club-data";
+import { useInternalRequests } from "@/lib/club-data-db";
 import { cn } from "@/lib/utils";
 import { Inbox, ArrowRight } from "lucide-react";
 
@@ -32,6 +32,7 @@ const priorityTone: Record<string, string> = {
 };
 
 function RequestsPage() {
+  const internalRequests = useInternalRequests();
   const [view, setView] = useState<"kanban" | "list">("kanban");
 
   const open = internalRequests.filter(r => !["completed", "rejected", "cancelled"].includes(r.status)).length;

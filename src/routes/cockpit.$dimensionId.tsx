@@ -18,6 +18,7 @@ import {
   dimensions, benchmarkColors, clubScoreColor, scoreTone,
   type KpiRow, type BenchmarkProfile,
 } from "@/lib/cockpit-data";
+import { useDimensions } from "@/lib/cockpit-data-db";
 
 export const Route = createFileRoute("/cockpit/$dimensionId")({
   head: ({ params }) => {
@@ -47,8 +48,10 @@ export const Route = createFileRoute("/cockpit/$dimensionId")({
 });
 
 function DimensionPage() {
-  const { dimension } = Route.useLoaderData();
-  const d = dimension as import("@/lib/cockpit-data").CockpitDimension;
+  const { dimension } = Route.useLoaderData() as { dimension: import("@/lib/cockpit-data").CockpitDimension };
+  const loaderDimension = dimension;
+  const dbDimensions = useDimensions();
+  const d = dbDimensions.find(x => x.id === loaderDimension.id) ?? loaderDimension;
 
   const tone = scoreTone(d.clubScore, d.benchmarks.topEurope);
   const toneText =

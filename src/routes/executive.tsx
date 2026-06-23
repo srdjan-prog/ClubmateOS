@@ -3,9 +3,10 @@ import { PageHeader, SectionCard, MetricCard } from "@/components/shared/Primiti
 import {
   DataHealthScore, RiskMatrix, KpiTile,
 } from "@/components/shared/Governance";
+import { dataHealthScore } from "@/lib/club-data";
 import {
-  risks, snapshots, decisions, actionItems, dataHealthScore,
-} from "@/lib/club-data";
+  useRisks, useSnapshots, useDecisions, useActionItems,
+} from "@/lib/club-data-db";
 import { cn } from "@/lib/utils";
 import { Archive, ShieldAlert, TrendingUp, Camera } from "lucide-react";
 
@@ -26,6 +27,10 @@ const riskStatusTone: Record<string, string> = {
 };
 
 function ExecutivePage() {
+  const risks = useRisks();
+  const snapshots = useSnapshots();
+  const decisions = useDecisions();
+  const actionItems = useActionItems();
   const health = dataHealthScore();
   const openRisks = risks.filter(r => r.status === "open" || r.status === "monitoring");
   const highRisks = openRisks.filter(r => r.likelihood * r.impact >= 12).length;

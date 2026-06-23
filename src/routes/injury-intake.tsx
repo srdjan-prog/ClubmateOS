@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PageHeader, SectionCard, AlertBanner } from "@/components/shared/Primitives";
-import { players } from "@/lib/demo-data";
 import { cn } from "@/lib/utils";
 import { Check, Save, Plus, Trash2, Activity, Stethoscope, CalendarDays, FileText, History, ChevronDown } from "lucide-react";
 import anatomyFront from "@/assets/anatomy-front.jpg";
@@ -9,6 +8,7 @@ import anatomyBack from "@/assets/anatomy-back.jpg";
 import { actions, useStore } from "@/lib/store";
 import { setTodayStatus, useAmpelByPlayer, type AmpelStatus } from "@/lib/medical-status";
 import type { MedicalRecord } from "@/lib/types";
+import { useTableRaw } from "@/lib/db";
 
 // Bidirektionale Verknüpfung Status ↔ Ampel (Medical Center / Medical Board / Player Dossier).
 // rot = Akut, orange = Gym, gelb = Teilaktiv, grün = Return-to-Play / Abgeschlossen.
@@ -92,12 +92,6 @@ const MECHANISMS = ["Kontakt", "Non-Kontakt", "Überlastung", "Rezidiv"];
 const STATUSES = [STATUS_AKUT, STATUS_GYM, STATUS_TEILAKTIV, STATUS_RTP];
 
 type Treatment = { id: string; date: string; therapist: string; modality: string; duration: number; notes: string };
-const initialTreatments: Treatment[] = [
-  { id: "t1", date: "2026-05-20", therapist: "Dr. Müller",  modality: "Manuelle Therapie", duration: 45, notes: "Mobilisation, Triggerpunkt-Behandlung" },
-  { id: "t2", date: "2026-05-22", therapist: "S. Becker",   modality: "Ultraschall + Lymphdrainage", duration: 30, notes: "Schwellung rückläufig" },
-  { id: "t3", date: "2026-05-24", therapist: "M. Hoffmann", modality: "Aktive Rehabilitation", duration: 60, notes: "Stabilisationsübungen, Beweglichkeit +10°" },
-  { id: "t4", date: "2026-05-26", therapist: "Dr. Müller",  modality: "Krafttraining isometrisch", duration: 45, notes: "Schmerzfrei bei 70% Last" },
-];
 
 function BodySvg({ side, selected, onSelect }: { side: "front" | "back"; selected: string | null; onSelect: (id: string | null) => void }) {
   const regions = REGIONS.filter(r => r.side === side);
@@ -172,7 +166,9 @@ const EMPTY_FORM: FormSnapshot = {
 const SNAPSHOT_MARKER = "<<<INTAKE_JSON>>>";
 
 function IntakePage() {
-  const [playerId, setPlayerId] = useState<string>(players[0].id);
+  const { players, medical } = useStore();
+  const initialTreatments = useTableRaw<Treatment>("injury_treatments");
+  const [playerId, setPlayerId] = useState<string>(players[0]?.id);
   const [selected, setSelected] = useState<string | null>(EMPTY_FORM.selected);
   const [category, setCategory] = useState(EMPTY_FORM.category);
   const [type, setType] = useState(EMPTY_FORM.type);
@@ -191,6 +187,7 @@ function IntakePage() {
   const [responsiblePhysician, setResponsiblePhysician] = useState(EMPTY_FORM.responsiblePhysician);
   const [physiotherapist, setPhysiotherapist] = useState(EMPTY_FORM.physiotherapist);
   const [treatments, setTreatments] = useState<Treatment[]>(EMPTY_FORM.treatments);
+  useEffect(() => { setTreatments(initialTreatments); }, [initialTreatments]);
   const [saved, setSaved] = useState(false);
   const [viewingRecordId, setViewingRecordId] = useState<string | null>(null);
 
@@ -203,10 +200,9 @@ function IntakePage() {
     setTreatments(f.treatments);
   };
 
-  const player = useMemo(() => players.find(p => p.id === playerId)!, [playerId]);
+  const player = useMemo(() => players.find(p => p.id === playerId)!, [playerId, players]);
   const regionLabel = REGIONS.find(r => r.id === selected)?.label ?? "—";
   const { addMedicalRecord } = actions;
-  const { medical } = useStore();
   const playerHistory = useMemo(
     () => medical.filter(m => m.playerId === playerId),
     [medical, playerId],

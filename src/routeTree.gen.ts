@@ -18,10 +18,13 @@ import { Route as TeamManagementRouteImport } from './routes/team-management'
 import { Route as StakeholdersRouteImport } from './routes/stakeholders'
 import { Route as StaffRouteImport } from './routes/staff'
 import { Route as SocialMediaRouteImport } from './routes/social-media'
+import { Route as SetupRouteImport } from './routes/setup'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ScoutingRouteImport } from './routes/scouting'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RequestsRouteImport } from './routes/requests'
 import { Route as ReportsRouteImport } from './routes/reports'
+import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ProcessesRouteImport } from './routes/processes'
 import { Route as PlayersRouteImport } from './routes/players'
 import { Route as PlayerWeekRouteImport } from './routes/player-week'
@@ -34,11 +37,13 @@ import { Route as MedicalBoardRouteImport } from './routes/medical-board'
 import { Route as MedicalRouteImport } from './routes/medical'
 import { Route as MeasurementsRouteImport } from './routes/measurements'
 import { Route as MatchesRouteImport } from './routes/matches'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as LibraryRouteImport } from './routes/library'
 import { Route as LearningRouteImport } from './routes/learning'
 import { Route as KnowledgeRouteImport } from './routes/knowledge'
 import { Route as KitManagerRouteImport } from './routes/kit-manager'
 import { Route as InjuryIntakeRouteImport } from './routes/injury-intake'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as FixturesBoardRouteImport } from './routes/fixtures-board'
 import { Route as FitnessRouteImport } from './routes/fitness'
 import { Route as FinanceRouteImport } from './routes/finance'
@@ -50,6 +55,7 @@ import { Route as ComplianceRouteImport } from './routes/compliance'
 import { Route as ClubRouteImport } from './routes/club'
 import { Route as ClosingReportRouteImport } from './routes/closing-report'
 import { Route as CalendarRouteImport } from './routes/calendar'
+import { Route as BriefingTriggersRouteImport } from './routes/briefing-triggers'
 import { Route as AcademyRouteImport } from './routes/academy'
 import { Route as ContractsRouteRouteImport } from './routes/contracts.route'
 import { Route as CockpitRouteRouteImport } from './routes/cockpit.route'
@@ -115,6 +121,11 @@ const SocialMediaRoute = SocialMediaRouteImport.update({
   path: '/social-media',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SetupRoute = SetupRouteImport.update({
+  id: '/setup',
+  path: '/setup',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -125,6 +136,11 @@ const ScoutingRoute = ScoutingRouteImport.update({
   path: '/scouting',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RequestsRoute = RequestsRouteImport.update({
   id: '/requests',
   path: '/requests',
@@ -133,6 +149,11 @@ const RequestsRoute = RequestsRouteImport.update({
 const ReportsRoute = ReportsRouteImport.update({
   id: '/reports',
   path: '/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProcessesRoute = ProcessesRouteImport.update({
@@ -195,6 +216,11 @@ const MatchesRoute = MatchesRouteImport.update({
   path: '/matches',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LibraryRoute = LibraryRouteImport.update({
   id: '/library',
   path: '/library',
@@ -218,6 +244,11 @@ const KitManagerRoute = KitManagerRouteImport.update({
 const InjuryIntakeRoute = InjuryIntakeRouteImport.update({
   id: '/injury-intake',
   path: '/injury-intake',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FixturesBoardRoute = FixturesBoardRouteImport.update({
@@ -273,6 +304,11 @@ const ClosingReportRoute = ClosingReportRouteImport.update({
 const CalendarRoute = CalendarRouteImport.update({
   id: '/calendar',
   path: '/calendar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BriefingTriggersRoute = BriefingTriggersRouteImport.update({
+  id: '/briefing-triggers',
+  path: '/briefing-triggers',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AcademyRoute = AcademyRouteImport.update({
@@ -384,6 +420,7 @@ export interface FileRoutesByFullPath {
   '/cockpit': typeof CockpitRouteRouteWithChildren
   '/contracts': typeof ContractsRouteRouteWithChildren
   '/academy': typeof AcademyRoute
+  '/briefing-triggers': typeof BriefingTriggersRoute
   '/calendar': typeof CalendarRoute
   '/closing-report': typeof ClosingReportRoute
   '/club': typeof ClubRoute
@@ -395,11 +432,13 @@ export interface FileRoutesByFullPath {
   '/finance': typeof FinanceRoute
   '/fitness': typeof FitnessRoute
   '/fixtures-board': typeof FixturesBoardRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/injury-intake': typeof InjuryIntakeRoute
   '/kit-manager': typeof KitManagerRoute
   '/knowledge': typeof KnowledgeRoute
   '/learning': typeof LearningRoute
   '/library': typeof LibraryRoute
+  '/login': typeof LoginRoute
   '/matches': typeof MatchesRoute
   '/measurements': typeof MeasurementsRoute
   '/medical': typeof MedicalRoute
@@ -412,10 +451,13 @@ export interface FileRoutesByFullPath {
   '/player-week': typeof PlayerWeekRoute
   '/players': typeof PlayersRoute
   '/processes': typeof ProcessesRoute
+  '/register': typeof RegisterRoute
   '/reports': typeof ReportsRoute
   '/requests': typeof RequestsRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/scouting': typeof ScoutingRoute
   '/settings': typeof SettingsRoute
+  '/setup': typeof SetupRoute
   '/social-media': typeof SocialMediaRoute
   '/staff': typeof StaffRoute
   '/stakeholders': typeof StakeholdersRoute
@@ -444,6 +486,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/academy': typeof AcademyRoute
+  '/briefing-triggers': typeof BriefingTriggersRoute
   '/calendar': typeof CalendarRoute
   '/closing-report': typeof ClosingReportRoute
   '/club': typeof ClubRoute
@@ -455,11 +498,13 @@ export interface FileRoutesByTo {
   '/finance': typeof FinanceRoute
   '/fitness': typeof FitnessRoute
   '/fixtures-board': typeof FixturesBoardRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/injury-intake': typeof InjuryIntakeRoute
   '/kit-manager': typeof KitManagerRoute
   '/knowledge': typeof KnowledgeRoute
   '/learning': typeof LearningRoute
   '/library': typeof LibraryRoute
+  '/login': typeof LoginRoute
   '/matches': typeof MatchesRoute
   '/measurements': typeof MeasurementsRoute
   '/medical': typeof MedicalRoute
@@ -472,10 +517,13 @@ export interface FileRoutesByTo {
   '/player-week': typeof PlayerWeekRoute
   '/players': typeof PlayersRoute
   '/processes': typeof ProcessesRoute
+  '/register': typeof RegisterRoute
   '/reports': typeof ReportsRoute
   '/requests': typeof RequestsRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/scouting': typeof ScoutingRoute
   '/settings': typeof SettingsRoute
+  '/setup': typeof SetupRoute
   '/social-media': typeof SocialMediaRoute
   '/staff': typeof StaffRoute
   '/stakeholders': typeof StakeholdersRoute
@@ -507,6 +555,7 @@ export interface FileRoutesById {
   '/cockpit': typeof CockpitRouteRouteWithChildren
   '/contracts': typeof ContractsRouteRouteWithChildren
   '/academy': typeof AcademyRoute
+  '/briefing-triggers': typeof BriefingTriggersRoute
   '/calendar': typeof CalendarRoute
   '/closing-report': typeof ClosingReportRoute
   '/club': typeof ClubRoute
@@ -518,11 +567,13 @@ export interface FileRoutesById {
   '/finance': typeof FinanceRoute
   '/fitness': typeof FitnessRoute
   '/fixtures-board': typeof FixturesBoardRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/injury-intake': typeof InjuryIntakeRoute
   '/kit-manager': typeof KitManagerRoute
   '/knowledge': typeof KnowledgeRoute
   '/learning': typeof LearningRoute
   '/library': typeof LibraryRoute
+  '/login': typeof LoginRoute
   '/matches': typeof MatchesRoute
   '/measurements': typeof MeasurementsRoute
   '/medical': typeof MedicalRoute
@@ -535,10 +586,13 @@ export interface FileRoutesById {
   '/player-week': typeof PlayerWeekRoute
   '/players': typeof PlayersRoute
   '/processes': typeof ProcessesRoute
+  '/register': typeof RegisterRoute
   '/reports': typeof ReportsRoute
   '/requests': typeof RequestsRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/scouting': typeof ScoutingRoute
   '/settings': typeof SettingsRoute
+  '/setup': typeof SetupRoute
   '/social-media': typeof SocialMediaRoute
   '/staff': typeof StaffRoute
   '/stakeholders': typeof StakeholdersRoute
@@ -571,6 +625,7 @@ export interface FileRouteTypes {
     | '/cockpit'
     | '/contracts'
     | '/academy'
+    | '/briefing-triggers'
     | '/calendar'
     | '/closing-report'
     | '/club'
@@ -582,11 +637,13 @@ export interface FileRouteTypes {
     | '/finance'
     | '/fitness'
     | '/fixtures-board'
+    | '/forgot-password'
     | '/injury-intake'
     | '/kit-manager'
     | '/knowledge'
     | '/learning'
     | '/library'
+    | '/login'
     | '/matches'
     | '/measurements'
     | '/medical'
@@ -599,10 +656,13 @@ export interface FileRouteTypes {
     | '/player-week'
     | '/players'
     | '/processes'
+    | '/register'
     | '/reports'
     | '/requests'
+    | '/reset-password'
     | '/scouting'
     | '/settings'
+    | '/setup'
     | '/social-media'
     | '/staff'
     | '/stakeholders'
@@ -631,6 +691,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/academy'
+    | '/briefing-triggers'
     | '/calendar'
     | '/closing-report'
     | '/club'
@@ -642,11 +703,13 @@ export interface FileRouteTypes {
     | '/finance'
     | '/fitness'
     | '/fixtures-board'
+    | '/forgot-password'
     | '/injury-intake'
     | '/kit-manager'
     | '/knowledge'
     | '/learning'
     | '/library'
+    | '/login'
     | '/matches'
     | '/measurements'
     | '/medical'
@@ -659,10 +722,13 @@ export interface FileRouteTypes {
     | '/player-week'
     | '/players'
     | '/processes'
+    | '/register'
     | '/reports'
     | '/requests'
+    | '/reset-password'
     | '/scouting'
     | '/settings'
+    | '/setup'
     | '/social-media'
     | '/staff'
     | '/stakeholders'
@@ -693,6 +759,7 @@ export interface FileRouteTypes {
     | '/cockpit'
     | '/contracts'
     | '/academy'
+    | '/briefing-triggers'
     | '/calendar'
     | '/closing-report'
     | '/club'
@@ -704,11 +771,13 @@ export interface FileRouteTypes {
     | '/finance'
     | '/fitness'
     | '/fixtures-board'
+    | '/forgot-password'
     | '/injury-intake'
     | '/kit-manager'
     | '/knowledge'
     | '/learning'
     | '/library'
+    | '/login'
     | '/matches'
     | '/measurements'
     | '/medical'
@@ -721,10 +790,13 @@ export interface FileRouteTypes {
     | '/player-week'
     | '/players'
     | '/processes'
+    | '/register'
     | '/reports'
     | '/requests'
+    | '/reset-password'
     | '/scouting'
     | '/settings'
+    | '/setup'
     | '/social-media'
     | '/staff'
     | '/stakeholders'
@@ -756,6 +828,7 @@ export interface RootRouteChildren {
   CockpitRouteRoute: typeof CockpitRouteRouteWithChildren
   ContractsRouteRoute: typeof ContractsRouteRouteWithChildren
   AcademyRoute: typeof AcademyRoute
+  BriefingTriggersRoute: typeof BriefingTriggersRoute
   CalendarRoute: typeof CalendarRoute
   ClosingReportRoute: typeof ClosingReportRoute
   ClubRoute: typeof ClubRoute
@@ -767,11 +840,13 @@ export interface RootRouteChildren {
   FinanceRoute: typeof FinanceRoute
   FitnessRoute: typeof FitnessRoute
   FixturesBoardRoute: typeof FixturesBoardRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
   InjuryIntakeRoute: typeof InjuryIntakeRoute
   KitManagerRoute: typeof KitManagerRoute
   KnowledgeRoute: typeof KnowledgeRoute
   LearningRoute: typeof LearningRoute
   LibraryRoute: typeof LibraryRoute
+  LoginRoute: typeof LoginRoute
   MatchesRoute: typeof MatchesRoute
   MeasurementsRoute: typeof MeasurementsRoute
   MedicalRoute: typeof MedicalRoute
@@ -784,10 +859,13 @@ export interface RootRouteChildren {
   PlayerWeekRoute: typeof PlayerWeekRoute
   PlayersRoute: typeof PlayersRoute
   ProcessesRoute: typeof ProcessesRoute
+  RegisterRoute: typeof RegisterRoute
   ReportsRoute: typeof ReportsRoute
   RequestsRoute: typeof RequestsRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   ScoutingRoute: typeof ScoutingRoute
   SettingsRoute: typeof SettingsRoute
+  SetupRoute: typeof SetupRoute
   SocialMediaRoute: typeof SocialMediaRoute
   StaffRoute: typeof StaffRoute
   StakeholdersRoute: typeof StakeholdersRoute
@@ -872,6 +950,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SocialMediaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/setup': {
+      id: '/setup'
+      path: '/setup'
+      fullPath: '/setup'
+      preLoaderRoute: typeof SetupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/settings': {
       id: '/settings'
       path: '/settings'
@@ -886,6 +971,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ScoutingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/requests': {
       id: '/requests'
       path: '/requests'
@@ -898,6 +990,13 @@ declare module '@tanstack/react-router' {
       path: '/reports'
       fullPath: '/reports'
       preLoaderRoute: typeof ReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/processes': {
@@ -984,6 +1083,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MatchesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/library': {
       id: '/library'
       path: '/library'
@@ -1017,6 +1123,13 @@ declare module '@tanstack/react-router' {
       path: '/injury-intake'
       fullPath: '/injury-intake'
       preLoaderRoute: typeof InjuryIntakeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/fixtures-board': {
@@ -1094,6 +1207,13 @@ declare module '@tanstack/react-router' {
       path: '/calendar'
       fullPath: '/calendar'
       preLoaderRoute: typeof CalendarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/briefing-triggers': {
+      id: '/briefing-triggers'
+      path: '/briefing-triggers'
+      fullPath: '/briefing-triggers'
+      preLoaderRoute: typeof BriefingTriggersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/academy': {
@@ -1271,6 +1391,7 @@ const rootRouteChildren: RootRouteChildren = {
   CockpitRouteRoute: CockpitRouteRouteWithChildren,
   ContractsRouteRoute: ContractsRouteRouteWithChildren,
   AcademyRoute: AcademyRoute,
+  BriefingTriggersRoute: BriefingTriggersRoute,
   CalendarRoute: CalendarRoute,
   ClosingReportRoute: ClosingReportRoute,
   ClubRoute: ClubRoute,
@@ -1282,11 +1403,13 @@ const rootRouteChildren: RootRouteChildren = {
   FinanceRoute: FinanceRoute,
   FitnessRoute: FitnessRoute,
   FixturesBoardRoute: FixturesBoardRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
   InjuryIntakeRoute: InjuryIntakeRoute,
   KitManagerRoute: KitManagerRoute,
   KnowledgeRoute: KnowledgeRoute,
   LearningRoute: LearningRoute,
   LibraryRoute: LibraryRoute,
+  LoginRoute: LoginRoute,
   MatchesRoute: MatchesRoute,
   MeasurementsRoute: MeasurementsRoute,
   MedicalRoute: MedicalRoute,
@@ -1299,10 +1422,13 @@ const rootRouteChildren: RootRouteChildren = {
   PlayerWeekRoute: PlayerWeekRoute,
   PlayersRoute: PlayersRoute,
   ProcessesRoute: ProcessesRoute,
+  RegisterRoute: RegisterRoute,
   ReportsRoute: ReportsRoute,
   RequestsRoute: RequestsRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   ScoutingRoute: ScoutingRoute,
   SettingsRoute: SettingsRoute,
+  SetupRoute: SetupRoute,
   SocialMediaRoute: SocialMediaRoute,
   StaffRoute: StaffRoute,
   StakeholdersRoute: StakeholdersRoute,

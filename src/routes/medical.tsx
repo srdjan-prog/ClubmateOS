@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { PageHeader, SectionCard, MetricCard, PermissionWarning, AlertBanner, Avatar } from "@/components/shared/Primitives";
 import { StatusPill } from "@/components/shared/StatusPill";
-import { medical, players } from "@/lib/demo-data";
+import { useStore } from "@/lib/store";
 import { CKBiomarkerChart } from "@/components/dashboard/ClubOSWidgets";
 import { BodyDiagram } from "@/components/medical/BodyDiagram";
 import { AnatomyBody } from "@/components/medical/AnatomyBody";
@@ -11,6 +11,7 @@ import { DailyJob } from "@/components/medical/DailyJob";
 import { DailyRoundtable } from "@/components/medical/DailyRoundtable";
 import { AMPEL_META, type AmpelStatus } from "@/components/medical/AnatomyBody";
 import { useAmpelByPlayer, setTodayStatus } from "@/lib/medical-status";
+import { useTableRaw } from "@/lib/db";
 import { cn } from "@/lib/utils";
 import { Activity, Calendar, ChevronRight, FileText, Folder } from "lucide-react";
 
@@ -32,6 +33,7 @@ const tabs = [
 type Tab = typeof tabs[number]["key"];
 
 function MedicalPage() {
+  const { medical, players } = useStore();
   const [tab, setTab] = useState<Tab>("overview");
   const [openInjury, setOpenInjury] = useState<string | null>(null);
   const ampelByPlayer = useAmpelByPlayer();
@@ -269,6 +271,7 @@ function KrankgeschriebenSection() {
 }
 
 function InjuryDetail({ id }: { id?: string }) {
+  const { medical, players } = useStore();
   if (!id) return <SectionCard title="No selection"><div className="text-sm text-muted-foreground">Pick an injury on the left to see the full case.</div></SectionCard>;
   const m = medical.find(x => x.id === id);
   if (!m) return null;
@@ -355,6 +358,7 @@ function MedicalStatusTimeline() {
 }
 
 function AnthropometryPanel() {
+  const { players } = useStore();
   return (
     <div className="space-y-4">
       <SectionCard title="Anthropometry — development" description="Height, weight, body composition tracked over time per player.">
@@ -435,14 +439,7 @@ function DevelopmentChart() {
 }
 
 function ScreeningsPanel() {
-  const screenings = [
-    { name: "Readiness — daily wellness", cadence: "Daily", compliance: 96, alerts: 2 },
-    { name: "Functional Movement Screen", cadence: "Quarterly", compliance: 92, alerts: 1 },
-    { name: "Cardiac screening", cadence: "Annual", compliance: 100, alerts: 0 },
-    { name: "Concussion baseline (ImPACT)", cadence: "Annual", compliance: 88, alerts: 0 },
-    { name: "Isokinetic strength (Biodex)", cadence: "Quarterly", compliance: 78, alerts: 3 },
-    { name: "Endurance (YoYo IR1)", cadence: "Pre-season + mid", compliance: 100, alerts: 0 },
-  ];
+  const screenings = useTableRaw<{ name: string; cadence: string; compliance: number; alerts: number }>("medical_screenings");
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">

@@ -3,8 +3,8 @@ import { useState } from "react";
 import { PageHeader, SectionCard, MetricCard, Avatar } from "@/components/shared/Primitives";
 import { ClubNetwork } from "@/components/shared/ClubNetwork";
 import {
-  stakeholderOrganizations, stakeholderContacts, partnerClubs,
-} from "@/lib/club-data";
+  useStakeholderOrganizations, useStakeholderContacts, usePartnerClubs,
+} from "@/lib/club-data-db";
 import { cn } from "@/lib/utils";
 import { Building2, Globe, Mail, Phone, Users } from "lucide-react";
 
@@ -26,6 +26,9 @@ const statusTone: Record<string, string> = {
 };
 
 function StakeholdersPage() {
+  const stakeholderOrganizations = useStakeholderOrganizations();
+  const stakeholderContacts = useStakeholderContacts();
+  const partnerClubs = usePartnerClubs();
   const [filterType, setFilterType] = useState<string>("All");
   const types = ["All", ...Array.from(new Set(stakeholderOrganizations.map(o => o.type)))];
   const orgs = stakeholderOrganizations.filter(o => filterType === "All" || o.type === filterType);

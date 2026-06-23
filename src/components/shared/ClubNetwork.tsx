@@ -3,9 +3,9 @@ import { Building2, Phone, Mail, Globe, Handshake, Briefcase, Shield, ChevronDow
 import { cn } from "@/lib/utils";
 import { SectionCard } from "@/components/shared/Primitives";
 import {
-  bayernSponsors, transferAgencies, independentAdvisors,
   type NetworkOrg, type NetworkContact,
 } from "@/lib/bayern-network";
+import { useNetwork } from "@/lib/bayern-network-db";
 
 const fmtEUR = (v?: number) =>
   v === undefined ? "—" :
@@ -117,15 +117,16 @@ function OrgCard({ o }: { o: NetworkOrg }) {
   );
 }
 
-const groups: Array<{ key: "sponsors" | "agencies" | "advisors"; label: string; icon: React.ElementType; data: NetworkOrg[]; description: string }> = [
-  { key: "sponsors", label: "Sponsoren & Ausrüster", icon: Handshake, data: bayernSponsors, description: "Kommerzielle Partner inkl. Hauptsponsoren – mit Vertragslaufzeit, Jahreswert und Schlüsselkontakten." },
-  { key: "agencies", label: "Transfer-Agenturen", icon: Briefcase, data: transferAgencies, description: "Agenturen mit den meisten abgeschlossenen Transfers mit dem Klub – sortiert nach Volumen." },
-  { key: "advisors", label: "Berater & Intermediäre", icon: Shield, data: independentAdvisors, description: "Persönliche Spielerberater & Intermediäre, die regelmäßig mit dem Klub verhandeln." },
-];
-
 export function ClubNetwork() {
+  const bayernNetwork = useNetwork();
   const [tab, setTab] = useState<"sponsors" | "agencies" | "advisors">("sponsors");
   const [q, setQ] = useState("");
+
+  const groups: Array<{ key: "sponsors" | "agencies" | "advisors"; label: string; icon: React.ElementType; data: NetworkOrg[]; description: string }> = [
+    { key: "sponsors", label: "Sponsoren & Ausrüster", icon: Handshake, data: bayernNetwork.sponsors, description: "Kommerzielle Partner inkl. Hauptsponsoren – mit Vertragslaufzeit, Jahreswert und Schlüsselkontakten." },
+    { key: "agencies", label: "Transfer-Agenturen", icon: Briefcase, data: bayernNetwork.agencies, description: "Agenturen mit den meisten abgeschlossenen Transfers mit dem Klub – sortiert nach Volumen." },
+    { key: "advisors", label: "Berater & Intermediäre", icon: Shield, data: bayernNetwork.advisors, description: "Persönliche Spielerberater & Intermediäre, die regelmäßig mit dem Klub verhandeln." },
+  ];
 
   const active = useMemo(() => {
     const g = groups.find(g => g.key === tab)!;
@@ -140,12 +141,12 @@ export function ClubNetwork() {
       : (b.transfersWithClub ?? 0) - (a.transfersWithClub ?? 0)
     );
     return { g, list: sorted };
-  }, [tab, q]);
+  }, [tab, q, groups]);
 
-  const totalSponsorValue = bayernSponsors.reduce((a, s) => a + (s.annualValueEUR ?? 0), 0);
-  const totalTransferVolume = transferAgencies.reduce((a, s) => a + (s.totalVolumeEUR ?? 0), 0);
-  const totalDeals = transferAgencies.reduce((a, s) => a + (s.transfersWithClub ?? 0), 0);
-  const totalContacts = [...bayernSponsors, ...transferAgencies, ...independentAdvisors].reduce((a, o) => a + o.contacts.length, 0);
+  const totalSponsorValue = bayernNetwork.sponsors.reduce((a, s) => a + (s.annualValueEUR ?? 0), 0);
+  const totalTransferVolume = bayernNetwork.agencies.reduce((a, s) => a + (s.totalVolumeEUR ?? 0), 0);
+  const totalDeals = bayernNetwork.agencies.reduce((a, s) => a + (s.transfersWithClub ?? 0), 0);
+  const totalContacts = [...bayernNetwork.sponsors, ...bayernNetwork.agencies, ...bayernNetwork.advisors].reduce((a, o) => a + o.contacts.length, 0);
 
   return (
     <SectionCard

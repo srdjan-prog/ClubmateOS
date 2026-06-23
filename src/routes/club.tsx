@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader, SectionCard, MetricCard } from "@/components/shared/Primitives";
 import { StatusPill } from "@/components/shared/StatusPill";
 import { ClubStructureSection } from "@/components/shared/ClubStructure";
-import { club, teams, staff, seasons, facilities, compliance, documents, activity } from "@/lib/demo-data";
+import { useStore } from "@/lib/store";
 
 export const Route = createFileRoute("/club")({
   head: () => ({ meta: [{ title: "Club — FC Bayern OS" }, { name: "description", content: "Club profile, departments, teams, facilities, staff directory, and compliance overview." }] }),
@@ -10,6 +10,7 @@ export const Route = createFileRoute("/club")({
 });
 
 function ClubPage() {
+  const { club, teams, staff, seasons, facilities, compliance, documents, activity } = useStore();
   const activeSeason = seasons.find(s => s.status === "active");
   const depts = Array.from(new Set(staff.map(s => s.department)));
   return (

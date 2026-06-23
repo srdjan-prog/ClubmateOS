@@ -6,8 +6,8 @@ import {
 } from "@/components/shared/Governance";
 import { cn } from "@/lib/utils";
 import {
-  meetings, decisions, actionItems, communicationLogs,
-} from "@/lib/club-data";
+  useMeetings, useDecisions, useActionItems, useCommunicationLogs,
+} from "@/lib/club-data-db";
 import {
   CheckCircle2, Clock, AlertCircle, FileText, Users, Phone, Mail, Video, Building2,
 } from "lucide-react";
@@ -49,6 +49,10 @@ function Chip({ value }: { value: string }) {
 }
 
 function KnowledgePage() {
+  const meetings = useMeetings();
+  const decisions = useDecisions();
+  const actionItems = useActionItems();
+  const communicationLogs = useCommunicationLogs();
   const [tab, setTab] = useState<"meetings" | "decisions" | "actions" | "comms">("meetings");
   const [selectedMeeting, setSelectedMeeting] = useState(meetings[0]?.id);
   const openActions = actionItems.filter(a => a.status !== "done" && a.status !== "cancelled");
@@ -115,6 +119,7 @@ function KnowledgePage() {
 
           {(() => {
             const m = meetings.find(x => x.id === selectedMeeting) ?? meetings[0];
+            if (!m) return null;
             const ds = decisions.filter(d => d.meetingId === m.id);
             const ai = actionItems.filter(a => a.meetingId === m.id);
             return (

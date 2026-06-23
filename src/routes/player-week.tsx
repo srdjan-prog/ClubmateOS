@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { PageHeader, SectionCard, AlertBanner } from "@/components/shared/Primitives";
-import { players } from "@/lib/demo-data";
+import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { ChevronLeft, ChevronRight, Plus, Dumbbell, HeartPulse, Activity, Stethoscope } from "lucide-react";
 
@@ -57,10 +57,11 @@ const HOURS_END = 21; // exclusive end label
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 function PlayerWeekPage() {
-  const [playerId, setPlayerId] = useState(players[0].id);
+  const { players } = useStore();
+  const [playerId, setPlayerId] = useState(players[0]?.id);
   const [weekOffset, setWeekOffset] = useState(0);
 
-  const player = useMemo(() => players.find(p => p.id === playerId)!, [playerId]);
+  const player = useMemo(() => players.find(p => p.id === playerId)!, [playerId, players]);
   const blocks = useMemo(() => planFor(playerId, weekOffset), [playerId, weekOffset]);
 
   const weekStart = useMemo(() => {
