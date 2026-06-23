@@ -18,7 +18,17 @@ function createSupabaseClient() {
     throw new Error(message);
   }
 
+  console.info(`[Supabase] Connecting to: ${SUPABASE_URL}`);
+
+  const tracingFetch: typeof fetch = (input, init) => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+    const method = init?.method ?? (typeof input !== 'string' && !(input instanceof URL) ? input.method : 'GET');
+    console.debug(`[Supabase] ${method} ${url}`);
+    return fetch(input, init);
+  };
+
   return createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    global: { fetch: tracingFetch },
     auth: {
       storage: typeof window !== 'undefined' ? localStorage : undefined,
       persistSession: true,
